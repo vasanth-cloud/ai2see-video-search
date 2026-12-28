@@ -1,5 +1,12 @@
 # Changelog
 
+## Checkpoint 3
+
+- Search answers `NOT_FOUND` when the best frame does not hold up. OWLv2 and BLIP check the winning frame.
+- The index now stores the sampled frames. Checkpoint 2 indexes must be rebuilt.
+- New search options: `--no-reject`, `--min-confidence` and `--details`.
+- Labels are split into calibration, test and official queries. Added `scripts/evaluate_rejection.py`.
+
 ## Checkpoint 2
 
 - Added close-up crops of moving things, with extra crops where people stand close together.

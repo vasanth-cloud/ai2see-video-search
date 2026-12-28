@@ -2,6 +2,9 @@
 
     python scripts/contact_sheet.py --index index --videos videos --queries queries.json \
         --answers answers.json --out contact_sheet.jpg
+
+NOT_FOUND answers have no frame. Pass the file written by `search --details` as --answers to
+also see the frame that was rejected.
 """
 import argparse
 import json
@@ -32,6 +35,13 @@ H, FONT = 360, cv2.FONT_HERSHEY_SIMPLEX
 
 rows = []
 for ans in answers:
+    rejected = ans["status"] == "NOT_FOUND"
+    if "video_id" not in ans:
+        head = np.full((62, 1008, 3), 32, np.uint8)
+        cv2.putText(head, f"{ans['id']}   NOT_FOUND", (10, 24), FONT, 0.65, (90, 90, 255), 2, cv2.LINE_AA)
+        cv2.putText(head, textwrap.shorten(queries[ans["id"]], 105), (10, 50), FONT, 0.5, (255, 255, 255), 1, cv2.LINE_AA)
+        rows.append(head)
+        continue
     # Seek by the returned timestamp, not by index position, so this also checks time_s.
     cap = cv2.VideoCapture(str(paths[ans["video_id"]]))
     cap.set(cv2.CAP_PROP_POS_MSEC, ans["time_s"] * 1000)
@@ -50,7 +60,11 @@ for ans in answers:
     pics = np.hstack([cv2.resize(frame, (640, H)), np.full((H, 8, 3), 255, np.uint8), tile])
     head = np.full((62, pics.shape[1], 3), 32, np.uint8)
     title = f"{ans['id']}   {ans['video_id']} @ {ans['time_s']:.2f}s   score {ans['score']:.3f}"
-    cv2.putText(head, title, (10, 24), FONT, 0.65, (0, 255, 255), 2, cv2.LINE_AA)
+    if ans.get("confidence") is not None:
+        title += f"   confidence {ans['confidence']:.2f}"
+    if rejected:
+        title = title.replace(ans["id"], ans["id"] + "   NOT_FOUND, rejected:", 1)
+    cv2.putText(head, title, (10, 24), FONT, 0.65, (90, 90, 255) if rejected else (0, 255, 255), 2, cv2.LINE_AA)
     cv2.putText(head, textwrap.shorten(queries[ans["id"]], 105), (10, 50), FONT, 0.5, (255, 255, 255), 1, cv2.LINE_AA)
     rows += [head, pics]
 width = max(r.shape[1] for r in rows)

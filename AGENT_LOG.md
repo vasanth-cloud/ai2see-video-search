@@ -27,3 +27,11 @@ The query labels were written by the agent from viewing the footage, before any 
 **Decision:** reverse the Checkpoint 1 choice and use float32. With close-ups, correct official answers went from 9 to 12, and indexing time from 254 s to 801 s.
 
 **Also checked:** the new regression test was run with the fix removed, and it failed as it should.
+
+## Checkpoint 3
+
+**Instruction:** add a NOT_FOUND answer, choose the rule on calibration queries only, and evaluate it separately.
+
+**Check:** the first rule was run on the official queries. It lost 4 correct answers to reject 2 absent requests. BLIP scored an empty gym floor 0.97 for "a cyclist riding across the wooden floor of the gym".
+
+**Decision:** do not ship it. Check the subject and each named object separately, write 28 more calibration queries, commit the new rule, and only then open the test half. The final rule was not changed after that, although Q07 suggested an improvement.

@@ -1,0 +1,92 @@
+# scripts/evaluate_rejection.py, rule frozen in commit 2c5acf5 before the test half was run
+  D02 ok    FOUND     conf 0.99 objects {} subject [0.947, 0.978] standout 3.8 V2@34 right | a cyclist crossing the parking lot
+  D04 ok    FOUND     conf 0.75 objects {} subject [0.343, 0.603] standout 2.1 V1@3 right | someone walking through a waiting room
+  D06 ok    FOUND     conf 0.59 objects {'orange construction lift': 0.259, 'cars': 0.459} subject [0.007, 0.003] standout 3.6 V2@43 right | an orange construction lift parked beside cars
+  D08 WRONG FOUND     conf 0.97 objects {'red SUV': 0.517} subject [0.155, 0.133] standout 4.0 V2@39 wrong | a person walking behind a red SUV
+  D10 ok    FOUND     conf 0.99 objects {'bus': 0.605} subject [0.283, 0.18] standout 4.2 V2@17 right | Find the bus driving through before the cyclist appears.
+  H02 WRONG NOT_FOUND conf 0.47 objects {'table': 0.391} subject [0.039, 0.027] standout 2.3 V4@0 right | a woman sitting at a table in a school hallway
+  H04 WRONG FOUND     conf 0.76 objects {'together': 0.14, 'drinks table': 0.225} subject [0.217, 0.175] standout 3.2 V4@1 wrong | two people standing together beside the drinks table
+  H06 WRONG NOT_FOUND conf 0.44 objects {'tan handbag': 0.287} subject [0.09, 0.004] standout 2.6 V1@3 right | a tan handbag beside a seated person
+  H08 WRONG FOUND     conf 0.81 objects {'white bus': 0.602, 'distance': 0.118} subject [0.263, 0.145] standout 3.4 V2@19 wrong | a white bus parked in the distance
+  P02 ok    FOUND     conf 0.95 objects {'red SUV': 0.461} subject [0.451, 0.05] standout 3.7 V2@47 right | a red SUV parked beside grass
+  P04 ok    FOUND     conf 0.95 objects {'empty chairs': 0.426} subject [0.708, 0.639] standout 2.6 V3@26 right | rows of empty chairs set up on a gym floor
+  P06 ok    FOUND     conf 0.87 objects {'glass double doors': 0.279} subject [0.374, 0.132] standout 3.3 V1@3 right | glass double doors in a waiting room
+  P08 ok    FOUND     conf 0.92 objects {'red bleacher seats': 0.25} subject [0.812, 0.885] standout 2.3 V3@41 right | red bleacher seats in a gym
+  P10 ok    FOUND     conf 0.89 objects {'large trash can': 0.643, 'table': 0.411} subject [0.35, 0.189] standout 2.9 V4@9 right | a large trash can beside a table in a hallway
+  P12 ok    FOUND     conf 0.88 objects {'suitcase': 0.625} subject [0.107, 0.075] standout 2.8 V1@24 right | a suitcase next to a seated person
+  N02 WRONG FOUND     conf 0.58 objects {'red bus': 0.316} subject [0.015, 0.002] standout 3.3 V2@18 absent | a red bus driving through the parking lot
+  N04 ok    NOT_FOUND conf 0.10 objects {'bicycle': 0.022} subject [0.0, 0.001] standout 2.5 V4@6 absent | a person riding a bicycle in a school hallway
+  N06 WRONG FOUND     conf 0.51 objects {'white lab coat': 0.127, 'snack table': 0.257} subject [0.018, 0.039] standout 3.3 V4@22 absent | a person in a white lab coat standing at the snack table
+  N08 WRONG FOUND     conf 0.61 objects {'yellow fire hydrant': 0.239} subject [0.006, 0.029] standout 3.5 V2@9 absent | a yellow fire hydrant on grass
+  N10 ok    NOT_FOUND conf 0.32 objects {'fire truck': 0.198} subject [0.02, 0.001] standout 2.8 V2@59 absent | a fire truck parked in the parking lot
+  N12 WRONG FOUND     conf 0.59 objects {'wheelchair': 0.259} subject [0.119, 0.089] standout 2.5 V1@50 absent | a person in a wheelchair in the waiting room
+  N14 ok    NOT_FOUND conf 0.19 objects {'pickup truck': 0.341, 'boat': 0.032} subject [0.002, 0.003] standout 2.9 V2@42 absent | a pickup truck towing a boat
+  N16 ok    NOT_FOUND conf 0.18 objects {'birthday cake': 0.027, 'folding table': 0.224, 'lockers': 0.3} subject [0.001, 0.0] standout 3.0 V4@59 absent | a birthday cake on a folding table near the lockers
+  N18 WRONG FOUND     conf 0.66 objects {'green jacket': 0.158, 'bicycle': 0.709, 'cars': 0.459} subject [0.012, 0.013] standout 4.0 V2@34 absent | a person in a green jacket riding a bicycle between parked cars
+  N20 ok    NOT_FOUND conf 0.28 objects {'bright pink suitcase': 0.246} subject [0.001, 0.003] standout 2.7 V1@24 absent | a bright pink suitcase next to a seated person
+  N22 ok    NOT_FOUND conf 0.26 objects {'cat': 0.136, 'chair': 0.311} subject [0.003, 0.003] standout 2.9 V1@9 absent | a cat sitting on a chair
+  N24 ok    NOT_FOUND conf 0.23 objects {'red chairs': 0.201} subject [0.001, 0.004] standout 2.6 V3@19 absent | rows of red chairs on the gym floor
+  N26 WRONG FOUND     conf 0.58 objects {'dog': 0.04} subject [0.08, 0.061] standout 3.4 V2@50 absent | a pedestrian walking a dog after the bus has gone
+  N28 WRONG FOUND     conf 0.60 objects {'helicopter': 0.239} subject [0.012, 0.05] standout 3.2 V2@21 absent | a helicopter landing on the grass
+  N30 WRONG FOUND     conf 0.59 objects {'ladder': 0.32} subject [0.092, 0.09] standout 2.4 V3@54 absent | a person climbing a ladder in the gym
+test         baseline: right moment 12/15, absent rejected 0/15  ->  with rejection: present kept 13/15, right moment 10/15, absent rejected 7/15
+  D01 ok    FOUND     conf 0.94 objects {'coach bus': 0.504, 'blue SUV': 0.367} subject [0.159, 0.248] standout 3.8 V2@18 right | a coach bus driving past a parked blue SUV
+  D03 ok    FOUND     conf 0.91 objects {} subject [0.285, 0.405] standout 3.3 V2@52 right | a person walking alone across an empty road
+  D05 ok    FOUND     conf 0.99 objects {'headscarf': 0.451, 'handbag': 0.528} subject [0.926, 0.202] standout 4.0 V1@34 right | a woman wearing a headscarf sitting with a handbag
+  D07 ok    FOUND     conf 1.00 objects {'bus': 0.613} subject [0.765, 0.222] standout 4.5 V2@18 right | the rear of a bus as it drives away
+  D09 ok    FOUND     conf 0.98 objects {'bike': 0.634} subject [0.082, 0.085] standout 4.3 V2@32 right | Show someone on a bike after the bus has left.
+  D11 ok    FOUND     conf 0.77 objects {'ticket counter': 0.268} subject [0.238, 0.25] standout 2.7 V1@43 right | people standing at a ticket counter
+  H01 ok    FOUND     conf 0.88 objects {'basketball hoop': 0.141} subject [0.652, 0.504] standout 3.0 V3@38 right | a basketball hoop
+  H03 WRONG FOUND     conf 0.76 objects {'grey sweatshirt': 0.296} subject [0.039, 0.052] standout 3.5 V4@38 wrong | an older man in a grey sweatshirt standing with his hands behind his b
+  H05 WRONG FOUND     conf 0.65 objects {'black puffer jacket': 0.391} subject [0.121, 0.028] standout 2.6 V1@3 wrong | a woman in a black puffer jacket walking through the waiting room
+  H07 WRONG NOT_FOUND conf 0.21 objects {'cardboard box': 0.317, 'folding table': 0.198} subject [0.003, 0.001] standout 2.5 V4@52 right | a cardboard box under a folding table
+  P01 ok    FOUND     conf 0.97 objects {'ATM': 0.393} subject [0.541, 0.594] standout 3.4 V1@28 right | an ATM in the corner of a waiting room
+  P03 ok    FOUND     conf 1.00 objects {'grey lockers': 0.472} subject [0.999, 0.996] standout 3.9 V4@54 right | a row of grey lockers
+  P05 ok    FOUND     conf 0.84 objects {'red hat': 0.55} subject [0.09, 0.08] standout 2.8 V1@19 right | a person in a red hat sitting in a waiting room
+  P07 ok    FOUND     conf 0.75 objects {'backpack': 0.534, 'snack table': 0.307} subject [0.039, 0.201] standout 3.0 V4@58 right | a person with a backpack standing at a snack table
+  P09 ok    FOUND     conf 0.56 objects {'blue SUV': 0.386} subject [0.013, 0.016] standout 2.9 V2@47 right | a blue SUV parked on the road
+  P11 WRONG FOUND     conf 0.51 objects {'denim jacket': 0.214, 'chairs': 0.191} subject [0.074, 0.05] standout 2.7 V1@45 wrong | a person in a denim jacket standing beside a stack of chairs
+  N01 ok    NOT_FOUND conf 0.47 objects {'dog': 0.236} subject [0.011, 0.011] standout 3.1 V2@57 absent | a dog running across the parking lot
+  N03 ok    NOT_FOUND conf 0.30 objects {'motorcycle': 0.152, 'cars': 0.459} subject [0.004, 0.001] standout 3.0 V2@34 absent | a motorcycle between parked cars
+  N05 WRONG FOUND     conf 0.69 objects {'green bench': 0.366, 'window': 0.294} subject [0.153, 0.201] standout 2.5 V1@19 absent | a person seated on a green bench near a window
+  N07 WRONG FOUND     conf 0.53 objects {'orange backpack': 0.271, 'black bench': 0.528} subject [0.022, 0.013] standout 3.0 V1@53 absent | an orange backpack on a black bench
+  N09 ok    NOT_FOUND conf 0.31 objects {'ball': 0.132} subject [0.029, 0.027] standout 2.6 V3@0 absent | a child playing with a ball on the gym floor
+  N11 ok    NOT_FOUND conf 0.38 objects {'stroller': 0.024} subject [0.046, 0.014] standout 3.2 V2@51 absent | a person pushing a stroller across the road
+  N13 WRONG FOUND     conf 0.74 objects {'bench': 0.508} subject [0.122, 0.01] standout 2.7 V1@54 absent | a person lying asleep on a bench in the waiting room
+  N15 ok    NOT_FOUND conf 0.38 objects {'red umbrella': 0.046} subject [0.013, 0.032] standout 3.2 V2@59 absent | a person carrying a red umbrella across the parking lot
+  N17 ok    NOT_FOUND conf 0.22 objects {'books into a locker': 0.091} subject [0.008, 0.023] standout 2.5 V4@41 absent | a person putting books into a locker
+  N19 ok    NOT_FOUND conf 0.33 objects {'yellow taxi': 0.152} subject [0.001, 0.002] standout 3.2 V2@21 absent | a yellow taxi driving past
+  N21 ok    NOT_FOUND conf 0.36 objects {'skateboard': 0.226} subject [0.102, 0.002] standout 2.5 V3@10 absent | someone riding a skateboard in the gym
+  N23 ok    NOT_FOUND conf 0.24 objects {'Santa Claus costume': 0.048} subject [0.044, 0.041] standout 2.4 V4@27 absent | a person in a Santa Claus costume in the hallway
+  N25 WRONG FOUND     conf 0.70 objects {} subject [0.146, 0.764] standout 2.0 V1@42 absent | a man mopping the floor of the waiting room
+  N27 ok    NOT_FOUND conf 0.47 objects {'yellow shirt': 0.115, 'chair': 0.29, 'snack table': 0.27} subject [0.051, 0.023] standout 3.1 V4@6 absent | a person in a yellow shirt getting up from the chair behind the snack 
+  N29 WRONG FOUND     conf 0.58 objects {'green bus': 0.281, 'cars': 0.483} subject [0.007, 0.005] standout 3.5 V2@17 absent | a green bus passing the parked cars
+  A01 ok    FOUND     conf 0.67 objects {'bag': 0.595, 'pink bench': 0.202} subject [0.216, 0.09] standout 2.8 V1@10 right | a bag on the floor beside a pink bench
+  A02 ok    FOUND     conf 0.95 objects {'magazine rack': 0.336, 'window': 0.336} subject [0.552, 0.232] standout 3.6 V1@1 right | a magazine rack next to a window
+  A03 ok    FOUND     conf 0.61 objects {'white SUV': 0.394, 'orange lift': 0.25} subject [0.027, 0.062] standout 3.1 V2@18 right | a white SUV parked near an orange lift
+  A04 ok    FOUND     conf 0.87 objects {} subject [0.558, 0.174] standout 3.0 V2@27 right | a small white building behind a parking lot
+  A05 ok    FOUND     conf 0.94 objects {'person reading a newspaper': 0.446} subject [0.455, 0.705] standout 2.7 V1@39 right | a person reading a newspaper in a waiting room
+  A06 ok    FOUND     conf 0.89 objects {'metal handrail': 0.371, 'gym steps': 0.323} subject [0.568, 0.159] standout 3.0 V3@41 right | a metal handrail beside gym steps
+  A07 ok    FOUND     conf 0.78 objects {'striped track pants': 0.421} subject [0.047, 0.071] standout 3.0 V4@38 right | a man in striped track pants standing in a hallway
+  A08 WRONG NOT_FOUND conf 0.25 objects {'jacket hanging': 0.205, 'chair': 0.389} subject [0.036, 0.023] standout 2.1 V4@12 right | a jacket hanging on a chair in a hallway
+  A09 WRONG FOUND     conf 0.59 objects {'soda cans stacked': 0.255, 'table': 0.351} subject [0.004, 0.004] standout 3.7 V3@49 wrong | soda cans stacked on a table
+  A10 ok    FOUND     conf 0.70 objects {'stage': 0.151} subject [0.422, 0.504] standout 2.3 V3@28 right | a stage at the end of a gym
+  A11 ok    FOUND     conf 0.87 objects {'table covered': 0.325, 'black cloth': 0.16} subject [0.151, 0.285] standout 3.7 V3@53 right | a table covered with a black cloth
+  A12 ok    FOUND     conf 0.54 objects {'black': 0.111} subject [0.172, 0.105] standout 2.7 V3@54 right | a man in black walking across a gym floor
+  A13 ok    FOUND     conf 0.77 objects {'green poster': 0.213} subject [0.062, 0.036] standout 3.7 V1@59 right | a green poster on a white wall
+  A14 ok    FOUND     conf 0.67 objects {'light pole': 0.31} subject [0.009, 0.029] standout 3.4 V2@47 right | a light pole in a parking lot
+  B01 ok    NOT_FOUND conf 0.30 objects {'bicycle leaning': 0.018, 'lockers': 0.461} subject [0.002, 0.005] standout 3.4 V4@58 absent | a bicycle leaning against the lockers
+  B02 WRONG FOUND     conf 0.84 objects {'bus': 0.55} subject [0.252, 0.159] standout 2.3 V2@18 absent | a bus parked inside a gym
+  B03 ok    NOT_FOUND conf 0.14 objects {'red backpack': 0.084} subject [0.001, 0.001] standout 2.5 V3@9 absent | a red backpack on the floor of a gym
+  B04 WRONG FOUND     conf 0.60 objects {'pink coat': 0.101, 'drinks table': 0.169} subject [0.114, 0.122] standout 3.0 V3@52 absent | a person in a pink coat standing at the drinks table
+  B05 WRONG FOUND     conf 0.82 objects {'vending machine': 0.283, 'bleachers': 0.023} subject [0.608, 0.556] standout 3.0 V1@34 absent | a vending machine beside the bleachers
+  B06 ok    NOT_FOUND conf 0.30 objects {} subject [0.037, 0.018] standout 2.1 V4@30 absent | a person sitting on the floor of a school hallway
+  B07 WRONG FOUND     conf 0.79 objects {'purple SUV': 0.416} subject [0.079, 0.024] standout 3.2 V2@47 absent | a purple SUV parked beside grass
+  B08 WRONG FOUND     conf 0.82 objects {'horse': 0.424} subject [0.012, 0.017] standout 3.8 V2@29 absent | a horse in a parking lot
+  B09 ok    NOT_FOUND conf 0.42 objects {'piano': 0.361} subject [0.027, 0.027] standout 2.3 V3@50 absent | a piano on the gym floor
+  B10 ok    NOT_FOUND conf 0.14 objects {'guitar': 0.041} subject [0.002, 0.003] standout 2.6 V1@12 absent | a person playing a guitar in the waiting room
+  B11 ok    NOT_FOUND conf 0.24 objects {'traffic cone': 0.041} subject [0.03, 0.011] standout 2.7 V4@15 absent | a traffic cone in the hallway
+  B12 WRONG FOUND     conf 0.69 objects {} subject [0.173, 0.04] standout 2.9 V2@50 absent | a tractor crossing the parking lot
+  B13 ok    NOT_FOUND conf 0.18 objects {'Christmas tree': 0.01} subject [0.004, 0.014] standout 2.8 V1@1 absent | a Christmas tree in the waiting room
+  B14 ok    NOT_FOUND conf 0.37 objects {'wheelbarrow': 0.11} subject [0.007, 0.003] standout 3.3 V2@33 absent | a wheelbarrow on the grass
+calibration  baseline: right moment 26/30, absent rejected 0/29  ->  with rejection: present kept 28/30, right moment 24/30, absent rejected 18/29

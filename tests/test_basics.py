@@ -10,6 +10,7 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from vsearch.search import clean, frame_scores
+from vsearch.verify import confidence, named_objects, subject, wider
 from vsearch.index import MOVING, TILE, WHOLE
 from vsearch.video import Background, crop_boxes, motion_boxes, sample_frames
 
@@ -97,6 +98,30 @@ class CloseUps(unittest.TestCase):
             mask[-70:, -90:] = 1
             for x0, y0, x1, y1 in motion_boxes(mask, w, h):
                 self.assertTrue(0 <= x0 < x1 <= w and 0 <= y0 < y1 <= h)
+
+
+class Rejection(unittest.TestCase):
+    """Checkpoint 3: absent things were accepted because the setting matched."""
+
+    def test_question_is_split_into_checkable_parts(self):
+        text = "a person carrying a red umbrella across the parking lot"
+        self.assertEqual(named_objects(text), ["red umbrella"])        # not the person or the place
+        self.assertEqual(subject(text), "a person carrying a red umbrella")  # setting removed
+        self.assertEqual(named_objects("someone walking through a waiting room"), [])
+        self.assertEqual(subject("a red hat"), "a red hat")
+
+    def test_one_missing_object_outweighs_a_present_one(self):
+        """Measured values: 'a bicycle leaning against the lockers' and a real magazine rack."""
+        self.assertLess(confidence([0.018, 0.461], [0.002, 0.005], 3.4), 0.5)
+        self.assertGreater(confidence([0.336, 0.336], [0.552, 0.232], 3.6), 0.5)
+
+    def test_no_object_named_still_gives_an_answer(self):
+        self.assertTrue(0 < confidence([], [0.0, 1.0], 3.0) < 1)
+
+    def test_wider_view_stays_inside(self):
+        for box in [(0, 0, 540, 540), (1380, 540, 1920, 1080), (0, 0, 1920, 1080)]:
+            x0, y0, x1, y1 = wider(box, 1920, 1080)
+            self.assertTrue(0 <= x0 < x1 <= 1920 and 0 <= y0 < y1 <= 1080)
 
 
 if __name__ == "__main__":

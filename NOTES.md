@@ -163,3 +163,83 @@ float32 is the default because it is more accurate on the official queries and g
 - **Q12** returns 53 s, when the person stands at the table just before reaching. The correct 43 s frame is now ranked 2nd, up from 36th. A single frame of "standing by" and "reaching" look very alike to this model.
 - **Q07** returns a correct frame, but its best crop shows the cars, not the hydrant.
 - **Moving cameras** are not handled: close-ups assume a fixed camera.
+
+# Checkpoint 3 notes: returning NOT_FOUND
+
+## Result
+
+| | Checkpoint 2 | Checkpoint 3 |
+|---|---|---|
+| **Official queries (16 present, 4 absent)** | | |
+| Right moment returned | 14 of 16 | 11 of 16 |
+| Absent requests rejected | 0 of 4 | 3 of 4 |
+| Correct overall | 14 of 20 | 14 of 20 |
+| **Test half (15 present, 15 absent)** | | |
+| Right moment returned | 12 of 15 | 10 of 15 |
+| Absent requests rejected | 0 of 15 | 7 of 15 |
+| Correct overall | 12 of 30 | **17 of 30** |
+| **Median warm query** | 0.13 s | 5.2 s |
+
+- **False matches rejected:** Q14, Q16, Q20. **Still accepted:** Q18.
+- **Genuine matches lost:** Q07, Q11, Q17.
+- **Wrong moment before and after:** Q12, Q19.
+
+Rejection pays off when many requests have no answer. When most do, as in the official 20, it breaks even. `--min-confidence` moves the balance and `--no-reject` turns it off. Every query is listed in `results/cp3_comparison.md`; full evidence is in `results/cp3_evaluation.txt` and `results/cp3_details.json`.
+
+## The rule
+
+Search works as before. Two slower models then check only the winning frame, and three signals are combined:
+
+| Signal | Question it answers |
+|---|---|
+| Weakest object score (OWLv2 detector) | Is every named object there? |
+| Subject match (BLIP) | Does "a person riding a bicycle" describe this picture? |
+| Stand-out (SigLIP) | Is this match far above the archive's average for this question? |
+
+`x = 3.72 x weakest object + 0.63 x subject logit + 1.24 x stand-out - 2.42`, and the answer is NOT_FOUND when x is below 0 (confidence below 0.5). Confidence is a score, not a calibrated probability.
+
+## How it was chosen
+
+A cut-off on the search score cannot work: the non-existent gym cyclist (Q14) scores 0.118 and the real backpack (Q06) scores 0.073.
+
+Labels are in `dev/labels.json`:
+
+- **calibration**, 59 queries: used to fit the weights and the cut-off.
+- **test**, 30 queries: opened once, after the rule was committed (`2c5acf5`).
+- **official**, 20 queries: never used for fitting. They were seen once earlier, when a first version was tried, so they are not a blind test. 28 of the calibration queries were written after that.
+
+The goal was set before choosing: **keep at least 90% of genuine matches, then reject as many absent requests as possible.** Leave-one-out results on calibration:
+
+| Signals | AUC | Absent rejected (of 29) while keeping at least 27 of 30 |
+|---|---|---|
+| Stand-out only | 0.62 | 5 |
+| Object + BLIP whole question | 0.75 | 15 |
+| Subject + stand-out | 0.78 | 12 |
+| Object + subject | 0.77 | 16 |
+| **Object + subject + stand-out** | 0.78 | **18** |
+
+The table was read at fixed cut-off steps of 0.3. The gaps between the best rows are only a few queries, so another rule could do equally well on new data. On the test half the rule kept 13 of 15 genuine matches (87%), close to the goal, but rejected only 47% of absent requests against 62% in calibration.
+
+## A first version that made things worse
+
+The first rule used BLIP on the whole question plus the stand-out score. On the official queries it rejected 2 of 4 absent requests but lost 4 correct answers: 12 of 20, down from 14. BLIP was won over by the setting. "A cyclist riding across the wooden floor of the gym" scored 0.97 on a frame of empty gym floor. Asking about the subject alone gives 0.005.
+
+## Tried and rejected
+
+| Idea | Why |
+|---|---|
+| Swapping the colour in the question and comparing scores | Did not improve on the simpler rule in leave-one-out tests |
+| Removing one detail and comparing scores | Worse than guessing (AUC 0.41) |
+| Checking two frames instead of one | No better, twice the time |
+| Detector at 960 px | About 10 s per query against 3 s at 640 px |
+
+## Still wrong
+
+- **Only the best crop and its surroundings are checked.** For Q07 the frame is right, but the best crop shows cars, so the detector never sees the hydrant. Checking the whole frame for small objects is the next thing to try. It was not added after seeing this result, because that would be tuning on the official queries.
+- **Near-matches with one wrong detail** are the hardest: a red bus (the bus is white), a yellow hydrant and a green jacket were all accepted in the test half.
+- **Actions** are barely checked. The objects can be right while the action is not.
+- **Speed.** Each query takes about 5 s on a laptop CPU, almost all of it in the two checking models.
+
+## Cost
+
+Sampled frames are now stored in the index, so a match can be checked without the videos. That adds 87 MB for 4 minutes of video, and saving the frames takes about 3 s. The Checkpoint 2 vectors were reused, so the full index was not rebuilt; the complete index command was run on two short clips. The two checking models add about 1.5 GB of downloads.

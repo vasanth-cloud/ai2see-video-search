@@ -11,7 +11,7 @@ Python 3.11 was used.
     source .venv/bin/activate         # Linux / macOS
     pip install -r requirements.txt
 
-The first run downloads the SigLIP weights (about 0.8 GB) from Hugging Face. After that it works offline (`HF_HUB_OFFLINE=1`). A CUDA GPU is used if the installed PyTorch supports it; `requirements.txt` installs the CPU build.
+The first index run downloads the SigLIP weights (about 0.8 GB) from Hugging Face, and the first search downloads BLIP and OWLv2 (about 1.5 GB). After that it works offline (`HF_HUB_OFFLINE=1`). A CUDA GPU is used if the installed PyTorch supports it; `requirements.txt` installs the CPU build.
 
 ## Run
 
@@ -27,9 +27,10 @@ Other commands:
     python scripts/contact_sheet.py --index index --videos videos --queries queries.json --answers answers.json --out contact_sheet.jpg
     python scripts/evaluate.py index --detail
     python scripts/compare_rankings.py --before index_cp1 --after index --videos videos --queries Q10 Q11 --out results/ranked_frames
+    python scripts/evaluate_rejection.py --index index --split test --detail
     python -m unittest discover tests
 
-To reproduce Checkpoint 1, run `git checkout checkpoint-1` and use the same two commands.
+To reproduce an earlier version, run `git checkout checkpoint-1` or `git checkout checkpoint-2` and use the same two commands.
 
 ## How it works
 
@@ -38,12 +39,19 @@ To reproduce Checkpoint 1, run `git checkout checkpoint-1` and use the same two 
 3. **Add close-ups** of whatever moves. Each frame is compared with the still background, and moving regions get their own crop.
 4. **Encode** with SigLIP. A crop that has not changed since it was last encoded is skipped.
 5. **Search** by encoding the question and comparing it with every frame. Command words ("Find", "Show me") and before/after clauses are removed first.
+6. **Check** the winning frame with two slower models: OWLv2 looks for each named object and BLIP compares the subject with the picture. If the evidence is weak, the answer is `NOT_FOUND`.
 
 ## What the score means
 
 `score = 0.25 x similarity(question, whole frame) + 0.75 x similarity(question, best crop)`
 
-Similarity is the cosine between SigLIP embeddings. Use it to **rank frames for the same question**. It is not a probability: correct answers here score only 0.07 to 0.16. This checkpoint always returns `FOUND`, even if nothing matches.
+Similarity is the cosine between SigLIP embeddings. Use it to **rank frames for the same question**. It is not a probability: correct answers here score only 0.07 to 0.16.
+
+`FOUND` or `NOT_FOUND` is decided by a separate confidence value, because the ranking score cannot tell present from absent things. Useful search options:
+
+- `--details details.json` also writes the confidence and evidence for every query
+- `--min-confidence 0.6` rejects more, `0.4` rejects less (default 0.5)
+- `--no-reject` always answers `FOUND` and takes about 0.15 s per query, not 5 s
 
 ## Files
 
@@ -52,9 +60,9 @@ Similarity is the cosine between SigLIP embeddings. Use it to **rank frames for 
 | `main.py` | The two commands |
 | `vsearch/` | Sampling, encoding, index and scoring |
 | `scripts/` | Contact sheet and evaluation |
-| `dev/labels.json` | Hand-labelled queries, used only by `evaluate.py` |
+| `dev/labels.json` | Hand-labelled queries, used only by the evaluation scripts |
 | `answers.json`, `contact_sheet.jpg` | Current results for all queries |
-| `results/` | Checkpoint 2 before/after results |
+| `results/` | Before/after results for Checkpoints 2 and 3 |
 | `NOTES.md` | Measurements, experiments and limitations |
 | `AGENT_LOG.md`, `CHANGELOG.md` | How the work was checked and what changed |
 
