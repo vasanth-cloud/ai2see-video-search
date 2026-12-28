@@ -2,8 +2,8 @@
 
     python scripts/evaluate_rejection.py --index index --split official --detail
 
-Splits: calibration and order-calibration (settings were fitted on these); test, order-test and
-official (never used for fitting).
+Splits: settings were fitted on calibration and order-calibration, and the final order rule was
+chosen after seeing order-test and official. test and order-test-2 were opened after the rules were fixed.
 """
 import argparse
 import json
@@ -20,7 +20,7 @@ from vsearch.verify import Verifier
 
 p = argparse.ArgumentParser()
 p.add_argument("--index", required=True)
-p.add_argument("--split", nargs="+", default=["official"], choices=["calibration", "test", "official", "order-calibration", "order-test"])
+p.add_argument("--split", nargs="+", default=["official"], choices=["calibration", "test", "official", "order-calibration", "order-test", "order-test-2"])
 p.add_argument("--labels", default="dev/labels.json")
 p.add_argument("--min-confidence", type=float, default=0.5)
 p.add_argument("--only", nargs="+", help="only these query IDs")

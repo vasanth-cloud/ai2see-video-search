@@ -55,17 +55,18 @@ def stays(event):
 def order_bonus(side, event, event_scores, video, seen=0.5, now=0.5):
     """How well each frame fits 'after/before the event'. In standard deviations of the event's score.
 
-    Adds  seen x (best sign of the event on the required side of the frame, in the same video)
-    minus now  x (sign of the event in the frame itself), unless it may still be visible.
+    The event is placed at its best moment in each video. Frames on the required side of that moment
+    get  seen x (how clearly the event shows there); the others count as if it was never seen.
+    now x (sign of the event in the frame itself) is subtracted, unless it may still be visible.
 
-    Both weights were starting guesses; a grid on the order-calibration queries kept them.
+    A first version accepted any earlier or later frame that vaguely resembled the event. On a fixed
+    camera most frames do, so the order hardly counted (NOTES.md, Checkpoint 4).
     """
     z = (event_scores - event_scores.mean()) / (event_scores.std() + 1e-6)
-    best = np.full(len(z), z.min())  # nothing on that side: as if the event was never seen
+    best = np.full(len(z), z.min())
     for v in np.unique(video):
         f = np.flatnonzero(video == v)  # frames are stored in time order
-        if side == "after":
-            best[f[1:]] = np.maximum.accumulate(z[f])[:-1]
-        else:
-            best[f[:-1]] = np.maximum.accumulate(z[f][::-1])[::-1][1:]
+        smooth = np.convolve(np.pad(z[f], 1, "edge"), np.ones(3) / 3, "valid")  # an event outlasts one frame
+        peak = int(smooth.argmax())
+        best[f[peak + 1:] if side == "after" else f[:peak]] = smooth[peak]
     return seen * best - (0 if side == "after" and stays(event) else now * z)

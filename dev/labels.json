@@ -132,5 +132,16 @@
   {"id": "U01", "text": "a bicycle in the parking lot before the bus arrives", "video_id": null, "spans": [], "split": "order-calibration"},
   {"id": "U02", "text": "a bus crossing in front of the red SUV after the cyclist has passed", "video_id": null, "spans": [], "split": "order-test"},
   {"id": "U03", "text": "the customer bending over the bag after the man in grey has walked away", "video_id": null, "spans": [], "split": "order-calibration"},
-  {"id": "U04", "text": "a person in a red top standing left of the chairs after someone reaches the drinks table", "video_id": null, "spans": [], "split": "order-test"}
+  {"id": "U04", "text": "a person in a red top standing left of the chairs after someone reaches the drinks table", "video_id": null, "spans": [], "split": "order-test"},
+  {"id": "X01", "text": "the blue SUV after the white bus has driven past", "video_id": "V2", "spans": [[20.5, 60]], "split": "order-test-2"},
+  {"id": "X02", "text": "a parked silver car before the white bus drives by", "video_id": "V2", "spans": [[0, 13.8]], "split": "order-test-2"},
+  {"id": "X03", "text": "After the white bus drives by, show a parked silver car.", "video_id": "V2", "spans": [[23.3, 60]], "split": "order-test-2"},
+  {"id": "X04", "text": "the folding table before the customer in the black jacket bends over a bag", "video_id": "V4", "spans": [[0, 25.8]], "split": "order-test-2"},
+  {"id": "X05", "text": "the grey lockers after the customer in the black jacket has bent over a bag", "video_id": "V4", "spans": [[35.5, 60]], "split": "order-test-2"},
+  {"id": "X06", "text": "rows of chairs on the gym floor before two people stand together at the drinks table", "video_id": "V3", "spans": [[0, 55.8]], "split": "order-test-2"},
+  {"id": "X07", "text": "After a man in khaki trousers stands up, show the woman in the headscarf sitting on the bench.", "video_id": "V1", "spans": [[11, 60]], "split": "order-test-2"},
+  {"id": "X08", "text": "the orange lift before the cyclist rides through the parking lot", "video_id": "V2", "spans": [[0, 18], [21.5, 28]], "split": "order-test-2"},
+  {"id": "X09", "text": "the red SUV after a pedestrian has walked past it", "video_id": "V2", "spans": [[46.3, 60]], "split": "order-test-2"},
+  {"id": "X10", "text": "the man in grey standing by the lockers before he walks away down the hallway", "video_id": "V4", "spans": [[0, 47.3]], "split": "order-test-2"},
+  {"id": "X11", "text": "a cyclist on the road after a pedestrian has walked past the red SUV", "video_id": null, "spans": [], "split": "order-test-2"}
 ]
