@@ -4,12 +4,14 @@ embeddings.npy  float16 [vectors, dim], unit length. Unchanged crops share one v
 crops.npy       int32   [crops, 7]: frame, vector, kind, x0, y0, x1, y1
 times.npy       float64 [frames], seconds from the start of that frame's video
 video.npy       int32   [frames], position in meta["videos"]
+frames/N.jpg    the sampled frames, so a match can be checked without the videos
 meta.json       model, settings and indexing statistics
 """
 import json
 import time
 from pathlib import Path
 
+import cv2
 import numpy as np
 
 from .encoder import Encoder
@@ -24,6 +26,11 @@ def build(videos_dir, out_dir, model, fps, rows, closeups=True, gate=12, device=
     t0 = time.perf_counter()
     enc = Encoder(model, "image", device, precision)
     load_s = time.perf_counter() - t0
+
+    out = Path(out_dir)
+    (out / "frames").mkdir(parents=True, exist_ok=True)
+    for old in (out / "frames").glob("*.jpg"):  # left over from an earlier, longer index
+        old.unlink()
 
     t0 = time.perf_counter()
     embs, pending, crops, times, vids, videos = [], [], [], [], [], []
@@ -64,6 +71,7 @@ def build(videos_dir, out_dir, model, fps, rows, closeups=True, gate=12, device=
                         now.append(_moving_crop(box, frame, moving, gate, add))
                         crops.append((f, now[-1][2], MOVING, *now[-1][0]))
                     moving = now
+            save_frame(out, f, frame)
             times.append(t)
             vids.append(len(videos))
         if size is None:
@@ -73,8 +81,6 @@ def build(videos_dir, out_dir, model, fps, rows, closeups=True, gate=12, device=
     flush()
     seconds = time.perf_counter() - t0
 
-    out = Path(out_dir)
-    out.mkdir(parents=True, exist_ok=True)
     emb = np.concatenate(embs).astype(np.float16)
     for name, data in zip(FILES, (emb, np.array(crops, np.int32), np.array(times), np.array(vids, np.int32))):
         np.save(out / name, data)
@@ -84,11 +90,17 @@ def build(videos_dir, out_dir, model, fps, rows, closeups=True, gate=12, device=
         "frames_processed": len(times), "crops_total": len(crops), "crops_encoded": sum(encoded),
         "encoded_by_kind": dict(zip(("whole", "tile", "moving"), encoded)),
         "embedding_dim": int(emb.shape[1]),
-        "index_size_mb": round(sum((out / n).stat().st_size for n in FILES) / 1e6, 3),
+        "vectors_mb": round(sum((out / n).stat().st_size for n in FILES) / 1e6, 3),
+        "frames_mb": round(sum(p.stat().st_size for p in (out / "frames").glob("*.jpg")) / 1e6, 1),
         "model_load_s": round(load_s, 2), "indexing_s": round(seconds, 2),
     }
     (out / "meta.json").write_text(json.dumps(meta, indent=2), encoding="utf-8")
     return meta
+
+
+def save_frame(folder, number, frame):
+    ok, data = cv2.imencode(".jpg", frame, [cv2.IMWRITE_JPEG_QUALITY, 85])
+    (Path(folder) / "frames" / f"{number}.jpg").write_bytes(data.tobytes())
 
 
 def _moving_crop(box, frame, previous, gate, add):
@@ -114,3 +126,12 @@ class Index:
         self.emb, self.crops, self.times, self.video = (np.load(folder / n) for n in FILES)
         self.emb = self.emb.astype(np.float32)
         self.ids = [v["id"] for v in self.meta["videos"]]
+        self.close_vectors = np.unique(self.crops[self.crops[:, 2] != WHOLE, 1])
+        if not len(self.close_vectors):  # built with whole frames only
+            self.close_vectors = np.unique(self.crops[:, 1])
+        self.folder = folder
+
+    def frame(self, number):
+        # Not cv2.imread: on Windows it cannot open paths with non-English characters.
+        data = np.fromfile(self.folder / "frames" / f"{number}.jpg", np.uint8)
+        return cv2.imdecode(data, cv2.IMREAD_COLOR)

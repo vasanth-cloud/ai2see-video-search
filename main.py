@@ -23,29 +23,34 @@ def cmd_index(a):
 def cmd_search(a):
     from vsearch.encoder import Encoder
     from vsearch.index import Index
-    from vsearch.search import clean, frame_scores
+    from vsearch.search import answer
+    from vsearch.verify import Verifier
 
     with open(a.queries, encoding="utf-8-sig") as f:
         queries = json.load(f)
     index = Index(a.index)
     t0 = time.perf_counter()
     enc = Encoder(index.meta["model"], "text", a.device)
-    enc.texts(["warm up"])
+    verifier = Verifier(enc.device) if a.reject else None
+    answer(index, enc, verifier, "warm up")
     load_s = time.perf_counter() - t0
 
-    answers, ms = [], []
+    answers, details, ms = [], [], []
     for q in queries:
         t0 = time.perf_counter()
-        scores, _ = frame_scores(index, enc.texts([clean(q["text"])])[0], a.crop_weight)
-        i = int(scores.argmax())
+        r = answer(index, enc, verifier, q["text"], a.crop_weight)
         ms.append((time.perf_counter() - t0) * 1000)
-        answers.append({"id": q["id"], "status": "FOUND", "video_id": index.ids[index.video[i]],
-                        "time_s": round(float(index.times[i]), 3), "score": round(float(scores[i]), 4)})
-    with open(a.out, "w", encoding="utf-8") as f:
-        json.dump(answers, f, indent=2)
+        found = r["confidence"] is None or r["confidence"] >= a.min_confidence
+        answers.append({"id": q["id"], "status": "FOUND", **{k: r[k] for k in ("video_id", "time_s", "score")}}
+                       if found else {"id": q["id"], "status": "NOT_FOUND"})
+        details.append({"id": q["id"], "status": answers[-1]["status"], "text": q["text"], **r})
+    for path, data in ((a.out, answers), (a.details, details)):
+        if path:
+            with open(path, "w", encoding="utf-8") as f:
+                json.dump(data, f, indent=2)
     if ms:
-        print(f"{len(ms)} queries | text model load {load_s:.1f} s | warm latency median "
-              f"{sorted(ms)[len(ms) // 2]:.0f} ms, max {max(ms):.0f} ms | wrote {a.out}")
+        print(f"{len(ms)} queries, {sum(x['status'] == 'FOUND' for x in answers)} found | model load {load_s:.1f} s"
+              f" | warm latency median {sorted(ms)[len(ms) // 2]:.0f} ms, max {max(ms):.0f} ms | wrote {a.out}")
 
 
 def main():
@@ -72,6 +77,10 @@ def main():
     s.add_argument("--queries", required=True)
     s.add_argument("--out", required=True)
     s.add_argument("--crop-weight", type=float, default=0.75, help="0 = whole frame only, 1 = best crop only")
+    s.add_argument("--reject", action=argparse.BooleanOptionalAction, default=True,
+                   help="answer NOT_FOUND when the best frame does not hold up")
+    s.add_argument("--min-confidence", type=float, default=0.5, help="higher rejects more")
+    s.add_argument("--details", help="also write confidence and evidence for every query to this file")
     s.add_argument("--device", default="auto")
     s.set_defaults(run=cmd_search)
 
