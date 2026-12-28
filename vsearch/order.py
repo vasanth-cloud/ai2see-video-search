@@ -66,7 +66,7 @@ def order_bonus(side, event, event_scores, video, seen=0.5, now=0.5):
     best = np.full(len(z), z.min())
     for v in np.unique(video):
         f = np.flatnonzero(video == v)  # frames are stored in time order
-        smooth = np.convolve(np.pad(z[f], 1, "edge"), np.ones(3) / 3, "valid")  # an event outlasts one frame
+        smooth = np.convolve(np.pad(z[f], 1, "edge"), (0.25, 0.5, 0.25), "valid")  # favours events over blips
         peak = int(smooth.argmax())
         best[f[peak + 1:] if side == "after" else f[:peak]] = smooth[peak]
     return seen * best - (0 if side == "after" and stays(event) else now * z)
