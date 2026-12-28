@@ -72,3 +72,28 @@ Rows 2 and 3 support the explanation, which is why the clause is removed. Row 4 
 - **No "not found" answer.** Every query returns its best frame.
 - **Partly hidden objects.** The one miss, "a person walking behind a red SUV", returns 40.0 s, when the person is beside the SUV; the label starts at 40.5 s.
 - **Tile edges can cut objects.** In Q04 the best tile cuts the seated person in half; the answer is still correct.
+
+# Checkpoint 2 notes
+
+## Prediction, written before the pipeline was changed
+
+The frozen Checkpoint 1 code (tag `checkpoint-1`) was run on all four videos first. It answers 9 of the 13 official queries correctly and misses Q10 to Q13. Results: `results/cp1_baseline.json` and `results/cp1_baseline.jpg`.
+
+**The miss examined: Q11**, "a person in a black jacket, green shoes and a high bun bending over a bag on the floor". The baseline returns V1 at 59 s, a woman in a black jacket walking. The right moment is V4, about 26 to 35.5 s.
+
+**Why:** the bending person is small inside a 540 px tile, which is then shrunk to 224 px. Similarity to the question for crops of different sizes, centred by hand:
+
+| Crop | 540 px | 360 px |
+|---|---|---|
+| Correct moment, V4 at 30 s | 0.096 | **0.108** |
+| Baseline's choice, V1 at 59 s | **0.123** | 0.080 |
+
+**The change:** add closer crops, centred on whatever moves, plus fine tiles of the still background.
+
+**Predictions:**
+
+1. Q11 moves to the correct moment.
+2. Q13 may be fixed, but the margin is thin (0.130 against 0.123 for sitting).
+3. Q10 and Q12 stay wrong. They depend on "left of" and "reaching"; the wrong moment still scores higher at 360 px.
+4. Q08's best crop moves from the chairs onto the dispensers.
+5. Indexing takes 1.5 to 2 times as long.
