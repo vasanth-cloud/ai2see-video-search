@@ -97,3 +97,69 @@ The frozen Checkpoint 1 code (tag `checkpoint-1`) was run on all four videos fir
 3. Q10 and Q12 stay wrong. They depend on "left of" and "reaching"; the wrong moment still scores higher at 360 px.
 4. Q08's best crop moves from the chairs onto the dispensers.
 5. Indexing takes 1.5 to 2 times as long.
+
+Everything above this line was committed before the change (commit `fa5f412`).
+
+## Result
+
+| | Before | After |
+|---|---|---|
+| Official queries correct (13) | 9 | **12** |
+| Official mean AP | 0.70 | **0.84** |
+| Extra queries correct (11) | 9 | 10 |
+| Held-out queries correct (8) | 4 | 4 |
+| Held-out mean AP | 0.48 | 0.54 |
+| Indexing, 4 minutes of video | 254 s | 801 s |
+| Crops encoded | 2,035 | 3,299 |
+| Index size | 4.8 MB | 5.2 MB |
+| Median warm query | 135 ms | 147 ms |
+
+Q10, Q11 and Q13 are fixed. Q12 is still wrong. The same frames, with their ranks before and after, are in `results/cp2_ranked_frames.jpg` and `.md`.
+
+Q13 is a close call: at the returned 9.0 s the person is only starting to rise. The label starts at 8.9 s, and the movement is unmistakable by 9.65 s.
+
+**The held-out queries show no gain in correct answers.** They were written before any Checkpoint 2 result and settings were not chosen on them, although their scores were visible during the comparisons. Settings were chosen on the official queries, so 12/13 is probably optimistic for new footage.
+
+## What caused the improvement
+
+The first version of the change did **not** fix Q11. The clue was that identical crops gave different answers in two int8 runs. Dynamic int8 sets its scale from the whole batch, so a crop's vector depended on what it was encoded with:
+
+- the same crop in different batches: cosine about 0.97 (float32: 1.00)
+- int8 against float32: cosine about 0.91
+
+Correct and wrong answers often differ by about 0.01, so this was enough to reorder them. Separating the two causes:
+
+| | Tiles only | Tiles and moving close-ups |
+|---|---|---|
+| int8 | 9/13, AP 0.71 | 9/13, AP 0.73 |
+| float32 | 10/13, AP 0.77 | **12/13, AP 0.84** |
+
+The full gain needs both changes. Accepting int8 in Checkpoint 1 on the strength of 16 easier queries was a mistake.
+
+## Predictions checked
+
+1. **Q11 fixed:** yes, but only after int8 was also replaced. Close-ups alone failed.
+2. **Q13 might be fixed:** yes, narrowly.
+3. **Q10 and Q12 stay wrong:** half right. Q10 was fixed, because a close-up shows the person beside the chairs, not behind them. Q12 still fails.
+4. **Q08's crop moves to the dispensers:** yes.
+5. **1.5 to 2 times the indexing time:** wrong, it is 3.2 times. The close-ups cost about what was expected; float32 was not part of the plan.
+
+## Earlier queries
+
+Q01 to Q05 are all still correct. AP fell for Q02 (1.00 to 0.94) and Q03 (0.93 to 0.84) and rose for Q05 (0.59 to 0.91). For Q02 and Q03, extra crops give other frames more chances to score well.
+
+## Tried and rejected
+
+| Idea | Result |
+|---|---|
+| Fine tiles of the still background | Official queries dropped from 12 to 11 correct |
+| Partly int8 encoder (`--precision mixed`) | 509 s, but 11/13. Kept as an option |
+| Rechecking the top 10 with BLIP image-text matching | Tested on Q10, Q11, Q12 and H04: broke Q10 and Q11, fixed neither other query, about 1 s per image |
+
+float32 is the default because it is more accurate on the official queries and gives the same vector for a crop whatever else is in the batch.
+
+## Still wrong
+
+- **Q12** returns 53 s, when the person stands at the table just before reaching. The correct 43 s frame is now ranked 2nd, up from 36th. A single frame of "standing by" and "reaching" look very alike to this model.
+- **Q07** returns a correct frame, but its best crop shows the cars, not the hydrant.
+- **Moving cameras** are not handled: close-ups assume a fixed camera.

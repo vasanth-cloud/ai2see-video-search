@@ -3,6 +3,8 @@ import re
 
 import numpy as np
 
+from .index import MOVING, TILE, WHOLE
+
 _COMMAND = re.compile(r"^\s*(please\s+)?(find|show|locate|return|get|identify|give)\b(\s+me)?(\s+(a|the)\s+(moment|frame|time|point)\s+(when|where|of|with))?\s*", re.I)
 _WHEN = r"(?:(?:right|just|immediately|shortly|soon) )?(?:after|before|once|until)"
 _TRAILING = re.compile(rf"[,\s]+{_WHEN}\b.*$", re.I)
@@ -28,14 +30,20 @@ def clean(text, drop_clause=True):
     return out or text
 
 
-def frame_scores(emb, q, tile_weight=0.75):
-    """emb [frames, crops, dim], q [dim] -> (score per frame, best tile per frame)."""
-    sims = emb @ q
-    whole = sims[:, 0]
-    if sims.shape[1] == 1 or tile_weight == 0:
-        return whole, np.zeros(len(whole), int)
-    # Videos with fewer tiles are padded with zero vectors, whose similarity of 0 would beat
-    # real tiles that score below zero.
-    sims = np.where(emb.any(-1), sims, -np.inf)
-    best = sims[:, 1:].argmax(1) + 1
-    return (1 - tile_weight) * whole + tile_weight * sims[np.arange(len(sims)), best], best
+def frame_scores(index, q, crop_weight=0.75, kinds=(TILE, MOVING)):
+    """Score every frame against one question vector.
+
+    Returns (score per frame, row in index.crops of the best crop per frame).
+    """
+    frame, vector, kind = index.crops[:, 0], index.crops[:, 1], index.crops[:, 2]
+    sims = (index.emb @ q)[vector]
+    whole_rows = np.flatnonzero(kind == WHOLE)  # exactly one per frame, in frame order
+    whole = sims[whole_rows]
+    rows = np.flatnonzero(np.isin(kind, kinds))
+    if len(rows) == 0 or crop_weight == 0:
+        return whole, whole_rows
+    rows = rows[np.lexsort((sims[rows], frame[rows]))]  # by frame, best crop last
+    last = np.flatnonzero(np.diff(frame[rows], append=-1))
+    best = whole_rows.copy()
+    best[frame[rows[last]]] = rows[last]
+    return (1 - crop_weight) * whole + crop_weight * sims[best], best

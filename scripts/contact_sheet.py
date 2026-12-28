@@ -1,4 +1,4 @@
-"""Draw the chosen frame for every answer, with a zoom on the tile that matched best.
+"""Draw the chosen frame for every answer, with a zoom on the crop that matched best.
 
     python scripts/contact_sheet.py --index index --videos videos --queries queries.json \
         --answers answers.json --out contact_sheet.jpg
@@ -16,7 +16,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from vsearch.encoder import Encoder
 from vsearch.index import Index
 from vsearch.search import clean, frame_scores
-from vsearch.video import crop_boxes, list_videos
+from vsearch.video import list_videos
 
 p = argparse.ArgumentParser()
 for name in ("index", "videos", "queries", "answers", "out"):
@@ -43,9 +43,9 @@ for ans in answers:
     vid = index.ids.index(ans["video_id"])
     row = np.flatnonzero(index.video == vid)
     row = row[np.abs(index.times[row] - ans["time_s"]).argmin()]
-    _, best = frame_scores(index.emb[row:row + 1], enc.texts([clean(queries[ans["id"]])])[0])
-    x0, y0, x1, y1 = crop_boxes(w, h, index.meta["tile_rows"])[best[0]]
-    tile = cv2.resize(frame[y0:y1, x0:x1], (H, H) if best[0] else (640, H))
+    _, best = frame_scores(index, enc.texts([clean(queries[ans["id"]])])[0])
+    x0, y0, x1, y1 = index.crops[best[row], 3:]
+    tile = cv2.resize(frame[y0:y1, x0:x1], (H, H))
     cv2.rectangle(frame, (x0, y0), (x1, y1), (0, 255, 255), 4)
     pics = np.hstack([cv2.resize(frame, (640, H)), np.full((H, 8, 3), 255, np.uint8), tile])
     head = np.full((62, pics.shape[1], 3), 32, np.uint8)

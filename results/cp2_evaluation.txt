@@ -1,0 +1,7 @@
+index         crops used     weight  official hit@1, AP      extra hit@1, AP         held-out hit@1, AP      
+index         whole frame    0         8/13  0.657              9/11  0.717              3/8   0.475            
+index         tiles          0.75     10/13  0.771             10/11  0.847              2/8   0.505            
+index         tiles+moving   0.75     12/13  0.840             10/11  0.863              4/8   0.536            
+index_mixed   whole frame    0         8/13  0.657              9/11  0.699              3/8   0.448            
+index_mixed   tiles          0.75     11/13  0.773             10/11  0.842              5/8   0.554            
+index_mixed   tiles+moving   0.75     11/13  0.830             10/11  0.849              3/8   0.532            

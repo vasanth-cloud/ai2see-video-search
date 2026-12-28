@@ -1,5 +1,13 @@
 # Changelog
 
+## Checkpoint 2
+
+- Added close-up crops of moving things, with extra crops where people stand close together.
+- Image encoder now runs in float32 by default. The int8 version from Checkpoint 1 changed vectors depending on the batch. A more accurate mixed mode is available with `--precision mixed`.
+- New index format. Checkpoint 1 indexes must be rebuilt.
+- `--tile-weight` is now `--crop-weight`; `--int8` is now `--precision`.
+- Added held-out queries, a before/after ranking comparison and tests for the Q11 failure.
+
 ## Checkpoint 1
 
 - Semantic search baseline: SigLIP B/16, 1 fps, whole frame plus 12 tiles.

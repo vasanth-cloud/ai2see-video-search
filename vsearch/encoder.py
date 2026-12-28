@@ -33,7 +33,7 @@ def pick_device(name="auto"):
 
 
 class Encoder:
-    def __init__(self, model, tower, device="auto", int8=False):
+    def __init__(self, model, tower, device="auto", precision="float32"):
         import transformers as tf
 
         self.repo, self.revision, self.size, self.family = MODELS[model]
@@ -45,18 +45,31 @@ class Encoder:
             ("siglip", "text"): tf.SiglipTextModel,
         }[self.family, tower]
         self.net = cls.from_pretrained(self.repo, revision=self.revision).eval().to(self.device)
-        self.int8 = int8 and self.device == "cpu"
+        self.precision = precision if self.device == "cpu" else "float32"
         if self.device == "cpu":
             torch.set_num_threads(os.cpu_count() or 4)  # ~20% faster than physical cores only
-        if self.int8:
-            with warnings.catch_warnings():  # deprecated API; torch is pinned in requirements.txt
-                warnings.simplefilter("ignore")
-                self.net = torch.ao.quantization.quantize_dynamic(self.net, {torch.nn.Linear}, torch.qint8)
+        if self.precision == "mixed":
+            self._quantize()
         if tower == "text":
             self.tokenizer = tf.AutoTokenizer.from_pretrained(self.repo, revision=self.revision)
         mean, std = _NORM[self.family]
         self.mean = np.array(mean, np.float32)
         self.std = np.array(std, np.float32)
+
+    def _quantize(self):
+        """int8 for most linear layers. Each MLP's output layer (fc2) stays float32.
+
+        Dynamic int8 takes its scale from the whole batch, so a crop's vector depends on what
+        it is batched with. With fc2 in int8, vectors drifted to 0.91 cosine from float32,
+        enough to reorder answers that differ by 0.01. Without it they stay near 0.97.
+        """
+        from torch.ao import quantization as aq
+
+        layers = {n: aq.per_channel_dynamic_qconfig for n, m in self.net.named_modules()
+                  if type(m) is torch.nn.Linear and ".head." not in n and not n.endswith("fc2")}
+        with warnings.catch_warnings():  # deprecated API; torch is pinned in requirements.txt
+            warnings.simplefilter("ignore")
+            self.net = aq.quantize_dynamic(self.net, layers, dtype=torch.qint8)
 
     def prepare(self, bgr):
         """Resize to a square without cropping: CLIP's default centre crop would discard

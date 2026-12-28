@@ -3,13 +3,15 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from types import SimpleNamespace
 
 import cv2
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from vsearch.search import clean, frame_scores
-from vsearch.video import crop_boxes, sample_frames
+from vsearch.index import MOVING, TILE, WHOLE
+from vsearch.video import Background, crop_boxes, motion_boxes, sample_frames
 
 
 class Basics(unittest.TestCase):
@@ -45,16 +47,56 @@ class Basics(unittest.TestCase):
         for t, n in got:
             self.assertAlmostEqual(t * 10, n, delta=0.8)
 
-    def test_tile_can_win(self):
-        emb = np.zeros((2, 3, 2), np.float32)
-        emb[1, 2] = [1, 0]
-        score, tile = frame_scores(emb, np.array([1, 0], np.float32))
-        self.assertEqual((int(score.argmax()), int(tile[1])), (1, 2))
+    def test_scoring_handles_uneven_crops(self):
+        """Frames have different numbers of crops; the best crop must stay with its frame."""
+        ix = SimpleNamespace(
+            emb=np.array([[0, 1], [-1, 0], [1, 0]], np.float32),
+            crops=np.array([[0, 0, WHOLE, 0, 0, 9, 9], [0, 1, TILE, 0, 0, 3, 3],
+                            [1, 0, WHOLE, 0, 0, 9, 9], [1, 1, TILE, 0, 0, 3, 3], [1, 2, MOVING, 5, 5, 8, 8],
+                            [2, 0, WHOLE, 0, 0, 9, 9]]))
+        score, best = frame_scores(ix, np.array([1, 0], np.float32), 0.5)
+        self.assertEqual(score.tolist(), [-0.5, 0.5, 0.0])  # a crop scoring below zero is not hidden
+        self.assertEqual(best.tolist(), [1, 4, 5])          # frame 2 has no close crop
 
-    def test_padding_never_wins(self):
-        emb = np.array([[[-1, 0], [-1, 0], [0, 0]]], np.float32)  # last tile is padding
-        score, tile = frame_scores(emb, np.array([1, 0], np.float32))
-        self.assertEqual((float(score[0]), int(tile[0])), (-1.0, 1))
+
+class CloseUps(unittest.TestCase):
+    """Checkpoint 2, query Q11: a person bending beside a taller person was lost.
+
+    Together they form one moving region. A single crop around it is as large as the coarse
+    tile that failed, so each person must also appear in a close crop.
+    """
+
+    W, H = 1920, 1080
+    BENDING, TALL = (1100, 650, 1200, 860), (1190, 520, 1300, 880)  # x0, y0, x1, y1
+
+    def setUp(self):
+        background = np.full((self.H, self.W, 3), 128, np.uint8)
+        self.scene = Background.__new__(Background)
+        self.scene.small = self.scene._shrink(background)
+        self.background = background
+        self.frame = background.copy()
+        for x0, y0, x1, y1 in (self.BENDING, self.TALL):
+            self.frame[y0:y1, x0:x1] = 10
+
+    def test_merged_people_get_close_crop(self):
+        boxes = motion_boxes(self.scene.motion_mask(self.frame), self.W, self.H)
+        x0, y0, x1, y1 = self.BENDING
+        close = [b for b in boxes if b[2] - b[0] <= self.H // 3
+                 and b[0] <= x0 and b[1] <= y0 and b[2] >= x1 and b[3] >= y1]
+        self.assertTrue(close, f"no close crop holds the bending person: {boxes}")
+        # The coarse tiles really do lack one, so this is what the change added.
+        self.assertGreater(min(b[2] - b[0] for b in crop_boxes(self.W, self.H, 3)), self.H // 3)
+
+    def test_still_scene_adds_nothing(self):
+        self.assertEqual(motion_boxes(self.scene.motion_mask(self.background), self.W, self.H), [])
+
+    def test_boxes_stay_inside_any_shape(self):
+        for w, h in [(1920, 1072), (1080, 1920), (640, 480)]:
+            mask = np.zeros((round(480 * h / w), 480), np.uint8)
+            mask[:60, :50] = 1
+            mask[-70:, -90:] = 1
+            for x0, y0, x1, y1 in motion_boxes(mask, w, h):
+                self.assertTrue(0 <= x0 < x1 <= w and 0 <= y0 < y1 <= h)
 
 
 if __name__ == "__main__":

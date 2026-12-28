@@ -17,7 +17,7 @@ DEFAULT_MODEL = "siglip-b16"
 def cmd_index(a):
     from vsearch.index import build
 
-    print(json.dumps(build(a.videos, a.out, a.model, a.fps, a.tile_rows, a.gate, a.device, a.int8), indent=2))
+    print(json.dumps(build(a.videos, a.out, a.model, a.fps, a.tile_rows, a.closeups, a.gate, a.device, a.precision), indent=2))
 
 
 def cmd_search(a):
@@ -36,7 +36,7 @@ def cmd_search(a):
     answers, ms = [], []
     for q in queries:
         t0 = time.perf_counter()
-        scores, _ = frame_scores(index.emb, enc.texts([clean(q["text"])])[0], a.tile_weight)
+        scores, _ = frame_scores(index, enc.texts([clean(q["text"])])[0], a.crop_weight)
         i = int(scores.argmax())
         ms.append((time.perf_counter() - t0) * 1000)
         answers.append({"id": q["id"], "status": "FOUND", "video_id": index.ids[index.video[i]],
@@ -58,10 +58,12 @@ def main():
     i.add_argument("--model", default=DEFAULT_MODEL)
     i.add_argument("--fps", type=float, default=1.0, help="frames sampled per second")
     i.add_argument("--tile-rows", type=int, default=3, help="rows of zoomed-in tiles; 0 = whole frame only")
+    i.add_argument("--closeups", action=argparse.BooleanOptionalAction, default=True,
+                   help="add close-ups of moving things")
     i.add_argument("--gate", type=int, default=12,
                    help="re-encode a tile only if some area changed by more than this many grey levels; 0 = always")
-    i.add_argument("--int8", action=argparse.BooleanOptionalAction, default=True,
-                   help="quantize the image encoder (CPU only)")
+    i.add_argument("--precision", choices=("float32", "mixed"), default="float32",
+                   help="mixed = partly int8 on CPU: about 1.5x faster, slightly less accurate")
     i.add_argument("--device", default="auto")
     i.set_defaults(run=cmd_index)
 
@@ -69,7 +71,7 @@ def main():
     s.add_argument("--index", required=True)
     s.add_argument("--queries", required=True)
     s.add_argument("--out", required=True)
-    s.add_argument("--tile-weight", type=float, default=0.75, help="0 = whole frame only, 1 = best tile only")
+    s.add_argument("--crop-weight", type=float, default=0.75, help="0 = whole frame only, 1 = best crop only")
     s.add_argument("--device", default="auto")
     s.set_defaults(run=cmd_search)
 
