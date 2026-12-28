@@ -1,5 +1,13 @@
 # Changelog
 
+## Checkpoint 4
+
+- Before/after clauses are now used to choose the moment. They were dropped before.
+- Verification stops early when the decision is certain, and OWLv2 is loaded only when needed. `--full-check` turns this off.
+- `--details` also reports whether a confidence is exact or a bound.
+- Added `scripts/benchmark.py`, `scripts/evaluate_order.py`, 32 labelled order questions and `REPORT.md`.
+- The index format is unchanged. Checkpoint 3 indexes still work.
+
 ## Checkpoint 3
 
 - Search answers `NOT_FOUND` when the best frame does not hold up. OWLv2 and BLIP check the winning frame.

@@ -60,7 +60,7 @@ def order_bonus(side, event, event_scores, video, seen=0.5, now=0.5):
     now x (sign of the event in the frame itself) is subtracted, unless it may still be visible.
 
     A first version accepted any earlier or later frame that vaguely resembled the event. On a fixed
-    camera most frames do, so the order hardly counted (NOTES.md, Checkpoint 4).
+    camera most frames do, so the order hardly counted (see REPORT.md).
     """
     z = (event_scores - event_scores.mean()) / (event_scores.std() + 1e-6)
     best = np.full(len(z), z.min())

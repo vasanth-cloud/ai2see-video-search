@@ -1,0 +1,460 @@
+[
+  {
+    "id": "Q01",
+    "status": "FOUND",
+    "text": "Find the indoor waiting area with several rows of benches.",
+    "video_id": "V1",
+    "time_s": 43.0,
+    "score": 0.1512,
+    "confidence": 0.723,
+    "confidence_is": "at least",
+    "objects": {},
+    "subject": [
+      0.409,
+      0.891
+    ],
+    "standout": 2.31
+  },
+  {
+    "id": "Q02",
+    "status": "FOUND",
+    "text": "Show a large white bus passing through the foreground of a parking lot.",
+    "video_id": "V2",
+    "time_s": 18.0,
+    "score": 0.1534,
+    "confidence": 0.613,
+    "confidence_is": "at least",
+    "objects": {},
+    "subject": [
+      0.082,
+      0.068
+    ],
+    "standout": 3.54
+  },
+  {
+    "id": "Q03",
+    "status": "FOUND",
+    "text": "Find someone riding a bicycle between parked cars.",
+    "video_id": "V2",
+    "time_s": 34.0,
+    "score": 0.153,
+    "confidence": 0.625,
+    "confidence_is": "at least",
+    "objects": {},
+    "subject": [
+      0.163
+    ],
+    "standout": 3.94
+  },
+  {
+    "id": "Q04",
+    "status": "FOUND",
+    "text": "Find a person seated on a pink or red bench near a window.",
+    "video_id": "V1",
+    "time_s": 19.0,
+    "score": 0.1328,
+    "confidence": 0.68,
+    "confidence_is": "at least",
+    "objects": {},
+    "subject": [
+      0.153,
+      0.201
+    ],
+    "standout": 3.32
+  },
+  {
+    "id": "Q05",
+    "status": "FOUND",
+    "text": "Show a pedestrian walking left across the foreground after the bus and bicycle are gone.",
+    "video_id": "V2",
+    "time_s": 52.0,
+    "score": 0.1138,
+    "confidence": 0.701,
+    "order": [
+      [
+        "after",
+        "the bus and bicycle are gone"
+      ]
+    ],
+    "confidence_is": "at least",
+    "objects": {},
+    "subject": [
+      0.661
+    ],
+    "standout": 2.83
+  },
+  {
+    "id": "Q06",
+    "status": "FOUND",
+    "text": "Find a camouflage-pattern backpack resting on a black bench.",
+    "video_id": "V1",
+    "time_s": 53.0,
+    "score": 0.0731,
+    "confidence": 0.835,
+    "confidence_is": "at least",
+    "objects": {},
+    "subject": [
+      0.284
+    ],
+    "standout": 4.66
+  },
+  {
+    "id": "Q07",
+    "status": "NOT_FOUND",
+    "text": "Show a small red fire hydrant on grass at the edge of a parking lot.",
+    "video_id": "V2",
+    "time_s": 43.0,
+    "score": 0.0842,
+    "confidence": 0.284,
+    "confidence_is": "exact",
+    "objects": {
+      "small red fire hydrant": 0.099
+    },
+    "subject": [
+      0.031,
+      0.001
+    ],
+    "standout": 2.88
+  },
+  {
+    "id": "Q08",
+    "status": "FOUND",
+    "text": "Find the silver drink dispensers on a table near the gym bleachers.",
+    "video_id": "V3",
+    "time_s": 46.0,
+    "score": 0.0958,
+    "confidence": 0.675,
+    "confidence_is": "exact",
+    "objects": {
+      "silver drink dispensers": 0.256,
+      "table": 0.314,
+      "gym bleachers": 0.241
+    },
+    "subject": [
+      0.068,
+      0.062
+    ],
+    "standout": 3.11
+  },
+  {
+    "id": "Q09",
+    "status": "FOUND",
+    "text": "Find the orange snack packets on a folding table near lockers.",
+    "video_id": "V4",
+    "time_s": 52.0,
+    "score": 0.1327,
+    "confidence": 0.573,
+    "confidence_is": "exact",
+    "objects": {
+      "orange snack packets": 0.287,
+      "folding table": 0.198,
+      "lockers": 0.097
+    },
+    "subject": [
+      0.068,
+      0.043
+    ],
+    "standout": 3.27
+  },
+  {
+    "id": "Q10",
+    "status": "FOUND",
+    "text": "Show a person in a red top standing on the wooden gym floor to the left of the entire block of chairs.",
+    "video_id": "V3",
+    "time_s": 4.0,
+    "score": 0.159,
+    "confidence": 0.726,
+    "confidence_is": "exact",
+    "objects": {
+      "chairs": 0.34
+    },
+    "subject": [
+      0.143,
+      0.118
+    ],
+    "standout": 2.65
+  },
+  {
+    "id": "Q11",
+    "status": "NOT_FOUND",
+    "text": "Find a person in a black jacket, green shoes and a high bun bending over a bag on the floor.",
+    "video_id": "V4",
+    "time_s": 26.0,
+    "score": 0.0977,
+    "confidence": 0.429,
+    "confidence_is": "exact",
+    "objects": {
+      "black jacket": 0.387,
+      "green shoes": 0.277,
+      "high bun": 0.26,
+      "bag": 0.238
+    },
+    "subject": [
+      0.037,
+      0.036
+    ],
+    "standout": 2.55
+  },
+  {
+    "id": "Q12",
+    "status": "FOUND",
+    "text": "Find someone in light blue reaching toward the drinks on the table next to the gym bleachers.",
+    "video_id": "V3",
+    "time_s": 53.0,
+    "score": 0.149,
+    "confidence": 0.517,
+    "confidence_is": "exact",
+    "objects": {
+      "light blue": 0.03,
+      "drinks": 0.263,
+      "table": 0.386,
+      "gym bleachers": 0.223
+    },
+    "subject": [
+      0.175,
+      0.171
+    ],
+    "standout": 2.69
+  },
+  {
+    "id": "Q13",
+    "status": "FOUND",
+    "text": "Find a person in a blue shirt getting up from the chair behind the snack table.",
+    "video_id": "V4",
+    "time_s": 9.0,
+    "score": 0.1075,
+    "confidence": 0.711,
+    "confidence_is": "exact",
+    "objects": {
+      "blue shirt": 0.427,
+      "chair": 0.361,
+      "snack table": 0.254
+    },
+    "subject": [
+      0.072,
+      0.052
+    ],
+    "standout": 3.23
+  },
+  {
+    "id": "Q14",
+    "status": "NOT_FOUND",
+    "text": "Show a cyclist riding across the wooden floor of the gym.",
+    "video_id": "V3",
+    "time_s": 46.0,
+    "score": 0.1182,
+    "confidence": 0.39,
+    "confidence_is": "at most",
+    "objects": {},
+    "subject": [
+      0.005,
+      0.001
+    ],
+    "standout": 2.99
+  },
+  {
+    "id": "Q15",
+    "status": "FOUND",
+    "text": "Show the small freestanding sign on a slim black pole beside the pale wall in the waiting room.",
+    "video_id": "V1",
+    "time_s": 26.0,
+    "score": 0.1086,
+    "confidence": 0.811,
+    "confidence_is": "exact",
+    "objects": {
+      "small freestanding sign": 0.511,
+      "slim black pole": 0.422
+    },
+    "subject": [
+      0.107,
+      0.119
+    ],
+    "standout": 2.87
+  },
+  {
+    "id": "Q16",
+    "status": "NOT_FOUND",
+    "text": "Find a bright yellow school bus driving past the parked cars.",
+    "video_id": "V2",
+    "time_s": 18.0,
+    "score": 0.0939,
+    "confidence": 0.376,
+    "confidence_is": "exact",
+    "objects": {
+      "bright yellow school bus": 0.246,
+      "cars": 0.491
+    },
+    "subject": [
+      0.001,
+      0.0
+    ],
+    "standout": 3.12
+  },
+  {
+    "id": "Q17",
+    "status": "NOT_FOUND",
+    "text": "Show a light-colored handbag on a black bench beside a seated person wearing a light top.",
+    "video_id": "V1",
+    "time_s": 3.0,
+    "score": 0.1259,
+    "confidence": 0.472,
+    "confidence_is": "exact",
+    "objects": {
+      "light-colored handbag": 0.41,
+      "black bench": 0.401
+    },
+    "subject": [
+      0.005,
+      0.001
+    ],
+    "standout": 2.87
+  },
+  {
+    "id": "Q18",
+    "status": "FOUND",
+    "text": "Find a person in the locker-lined hallway wearing a bright yellow motorcycle helmet.",
+    "video_id": "V1",
+    "time_s": 23.0,
+    "score": 0.1031,
+    "confidence": 0.53,
+    "confidence_is": "exact",
+    "objects": {
+      "bright yellow motorcycle helmet": 0.062
+    },
+    "subject": [
+      0.051,
+      0.138
+    ],
+    "standout": 3.02
+  },
+  {
+    "id": "Q19",
+    "status": "FOUND",
+    "text": "Show an exchange across the snack table as the customer in dark sunglasses reaches toward the seller.",
+    "video_id": "V4",
+    "time_s": 21.0,
+    "score": 0.1046,
+    "confidence": 0.537,
+    "confidence_is": "exact",
+    "objects": {
+      "exchange": 0.199,
+      "snack table": 0.266,
+      "dark sunglasses reaches": 0.485
+    },
+    "subject": [
+      0.001,
+      0.001
+    ],
+    "standout": 3.76
+  },
+  {
+    "id": "Q20",
+    "status": "NOT_FOUND",
+    "text": "Find a red bicycle parked beside the pink bench in the waiting room.",
+    "video_id": "V1",
+    "time_s": 17.0,
+    "score": 0.0701,
+    "confidence": 0.402,
+    "confidence_is": "exact",
+    "objects": {
+      "red bicycle": 0.057,
+      "pink bench": 0.399
+    },
+    "subject": [
+      0.008,
+      0.006
+    ],
+    "standout": 3.54
+  },
+  {
+    "id": "Q21",
+    "status": "FOUND",
+    "text": "Find a pedestrian wearing dark clothes, visible to the left of the red SUV on the same driveway.",
+    "video_id": "V2",
+    "time_s": 40.0,
+    "score": 0.1774,
+    "confidence": 0.869,
+    "confidence_is": "at least",
+    "objects": {},
+    "subject": [
+      1.0
+    ],
+    "standout": 3.48
+  },
+  {
+    "id": "Q22",
+    "status": "FOUND",
+    "text": "Show the bus crossing in front of the orange lift, before the cyclist appears.",
+    "video_id": "V2",
+    "time_s": 17.0,
+    "score": 0.1158,
+    "confidence": 0.598,
+    "order": [
+      [
+        "before",
+        "the cyclist appears"
+      ]
+    ],
+    "confidence_is": "exact",
+    "objects": {
+      "bus crossing": 0.16,
+      "orange lift": 0.261
+    },
+    "subject": [
+      0.021,
+      0.036
+    ],
+    "standout": 3.44
+  },
+  {
+    "id": "Q23",
+    "status": "NOT_FOUND",
+    "text": "After bending down over a black bag, show the customer upright again with the bag on their shoulder at the snack table.",
+    "video_id": "V4",
+    "time_s": 59.0,
+    "score": 0.115,
+    "confidence": 0.253,
+    "order": [
+      [
+        "after",
+        "bending down over a black bag"
+      ]
+    ],
+    "confidence_is": "exact",
+    "objects": {
+      "customer upright again": 0.429,
+      "bag": 0.347,
+      "their shoulder": 0.111,
+      "snack table": 0.411
+    },
+    "subject": [
+      0.028,
+      0.006
+    ],
+    "standout": 2.63
+  },
+  {
+    "id": "Q24",
+    "status": "NOT_FOUND",
+    "text": "Show the dark-clothed person walking left across the open gym floor toward the drinks table after someone in light blue has arrived there.",
+    "video_id": "V3",
+    "time_s": 52.0,
+    "score": 0.1826,
+    "confidence": 0.351,
+    "order": [
+      [
+        "after",
+        "someone in light blue has arrived there"
+      ]
+    ],
+    "confidence_is": "exact",
+    "objects": {
+      "drinks table": 0.169
+    },
+    "subject": [
+      0.086,
+      0.046
+    ],
+    "standout": 2.25
+  }
+]

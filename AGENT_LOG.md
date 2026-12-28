@@ -35,3 +35,15 @@ The query labels were written by the agent from viewing the footage, before any 
 **Check:** the first rule was run on the official queries. It lost 4 correct answers to reject 2 absent requests. BLIP scored an empty gym floor 0.97 for "a cyclist riding across the wooden floor of the gym".
 
 **Decision:** do not ship it. Check the subject and each named object separately, write 28 more calibration queries, commit the new rule, and only then open the test half. The final rule was not changed after that, although Q07 suggested an improvement.
+
+## Checkpoint 4
+
+**Instruction:** freeze a speed and accuracy baseline, make one measured speed improvement, and use event order.
+
+**Check 1:** every labelled query was run with the full check and with the early exit. All 145 decisions matched. The benchmark also showed that the median query did not get faster, so the report says so.
+
+**Check 2:** the first order rule got only 4 of 8 sealed questions right. Its score curves showed that on a fixed camera almost any frame counted as "the event already happened".
+
+**Decision:** keep the early exit. Replace the order rule, then test it on 11 new sealed questions. Reject int8 checking models, because their scores moved too much.
+
+**Mistake caught:** the smoothing in the new order rule could place an event one frame early. A unit test failed, but the agent's command committed the code anyway (`d6d1151`). It was fixed in the next commit and the tests were rerun.

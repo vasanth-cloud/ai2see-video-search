@@ -1,0 +1,88 @@
+right moment      order ignored   order used
+official              2/4             3/4
+    Q22  V2@17 wrong -> V2@17 wrong
+    Q23  V4@21 wrong -> V4@59 right
+calibration           1/1             1/1
+test                  1/1             1/1
+order-calibration     6/9             7/9
+    T07  V3@54 wrong -> V3@25 right
+    T09  V4@47 wrong -> V4@0 wrong
+    T10  V3@44 wrong -> V3@44 wrong
+order-test            0/8             5/8
+    T03  V2@9 wrong -> V2@27 right
+    T05  V1@21 wrong -> V1@21 wrong
+    T06  V1@45 wrong -> V4@0 right
+    T08  V4@1 wrong -> V4@1 wrong
+    T11  V3@49 wrong -> V4@22 wrong
+    T14  V2@41 wrong -> V2@11 right
+    T16  V2@44 wrong -> V2@11 right
+    T18  V4@44 wrong -> V4@2 right
+order-test-2          5/10            9/10
+    X03  V2@11 wrong -> V2@45 right
+    X04  V3@49 wrong -> V2@18 wrong
+    X07  V1@0 wrong -> V1@59 right
+    X08  V2@41 wrong -> V2@11 right
+    X09  V2@44 wrong -> V2@57 right
+present kept = real matches still answered; right moment = kept and inside a labelled span
+  Q01 ok    FOUND     conf 0.72 at least objects {} subject [0.409, 0.891] standout 2.3 V1@43 right | Find the indoor waiting area with several rows of benches.
+  Q02 ok    FOUND     conf 0.61 at least objects {} subject [0.082, 0.068] standout 3.5 V2@18 right | Show a large white bus passing through the foreground of a parking lot
+  Q03 ok    FOUND     conf 0.62 at least objects {} subject [0.163] standout 3.9 V2@34 right | Find someone riding a bicycle between parked cars.
+  Q04 ok    FOUND     conf 0.68 at least objects {} subject [0.153, 0.201] standout 3.3 V1@19 right | Find a person seated on a pink or red bench near a window.
+  Q05 ok    FOUND     conf 0.70 at least objects {} subject [0.661] standout 2.8 V2@52 right | Show a pedestrian walking left across the foreground after the bus and
+  Q06 ok    FOUND     conf 0.83 at least objects {} subject [0.284] standout 4.7 V1@53 right | Find a camouflage-pattern backpack resting on a black bench.
+  Q07 WRONG NOT_FOUND conf 0.28 exact objects {'small red fire hydrant': 0.099} subject [0.031, 0.001] standout 2.9 V2@43 right | Show a small red fire hydrant on grass at the edge of a parking lot.
+  Q08 ok    FOUND     conf 0.68 exact objects {'silver drink dispensers': 0.256, 'table': 0.314, 'gym bleachers': 0.241} subject [0.068, 0.062] standout 3.1 V3@46 right | Find the silver drink dispensers on a table near the gym bleachers.
+  Q09 ok    FOUND     conf 0.57 exact objects {'orange snack packets': 0.287, 'folding table': 0.198, 'lockers': 0.097} subject [0.068, 0.043] standout 3.3 V4@52 right | Find the orange snack packets on a folding table near lockers.
+  Q10 ok    FOUND     conf 0.73 exact objects {'chairs': 0.34} subject [0.143, 0.118] standout 2.6 V3@4 right | Show a person in a red top standing on the wooden gym floor to the lef
+  Q11 WRONG NOT_FOUND conf 0.43 exact objects {'black jacket': 0.387, 'green shoes': 0.277, 'high bun': 0.26, 'bag': 0.238} subject [0.037, 0.036] standout 2.5 V4@26 right | Find a person in a black jacket, green shoes and a high bun bending ov
+  Q12 WRONG FOUND     conf 0.52 exact objects {'light blue': 0.03, 'drinks': 0.263, 'table': 0.386, 'gym bleachers': 0.223} subject [0.175, 0.171] standout 2.7 V3@53 wrong | Find someone in light blue reaching toward the drinks on the table nex
+  Q13 ok    FOUND     conf 0.71 exact objects {'blue shirt': 0.427, 'chair': 0.361, 'snack table': 0.254} subject [0.072, 0.052] standout 3.2 V4@9 right | Find a person in a blue shirt getting up from the chair behind the sna
+  Q14 ok    NOT_FOUND conf 0.39 at most objects {} subject [0.005, 0.001] standout 3.0 V3@46 absent | Show a cyclist riding across the wooden floor of the gym.
+  Q15 ok    FOUND     conf 0.81 exact objects {'small freestanding sign': 0.511, 'slim black pole': 0.422} subject [0.107, 0.119] standout 2.9 V1@26 right | Show the small freestanding sign on a slim black pole beside the pale 
+  Q16 ok    NOT_FOUND conf 0.38 exact objects {'bright yellow school bus': 0.246, 'cars': 0.491} subject [0.001, 0.0] standout 3.1 V2@18 absent | Find a bright yellow school bus driving past the parked cars.
+  Q17 WRONG NOT_FOUND conf 0.47 exact objects {'light-colored handbag': 0.41, 'black bench': 0.401} subject [0.005, 0.001] standout 2.9 V1@3 right | Show a light-colored handbag on a black bench beside a seated person w
+  Q18 WRONG FOUND     conf 0.53 exact objects {'bright yellow motorcycle helmet': 0.062} subject [0.051, 0.138] standout 3.0 V1@23 absent | Find a person in the locker-lined hallway wearing a bright yellow moto
+  Q19 WRONG FOUND     conf 0.54 exact objects {'exchange': 0.199, 'snack table': 0.266, 'dark sunglasses reaches': 0.485} subject [0.001, 0.001] standout 3.8 V4@21 wrong | Show an exchange across the snack table as the customer in dark sungla
+  Q20 ok    NOT_FOUND conf 0.40 exact objects {'red bicycle': 0.057, 'pink bench': 0.399} subject [0.008, 0.006] standout 3.5 V1@17 absent | Find a red bicycle parked beside the pink bench in the waiting room.
+  Q21 WRONG FOUND     conf 0.87 at least objects {} subject [1.0] standout 3.5 V2@40 wrong | Find a pedestrian wearing dark clothes, visible to the left of the red
+  Q22 WRONG FOUND     conf 0.60 exact objects {'bus crossing': 0.16, 'orange lift': 0.261} subject [0.021, 0.036] standout 3.4 V2@17 wrong | Show the bus crossing in front of the orange lift, before the cyclist 
+  Q23 WRONG NOT_FOUND conf 0.25 exact objects {'customer upright again': 0.429, 'bag': 0.347, 'their shoulder': 0.111, 'snack table': 0.411} subject [0.028, 0.006] standout 2.6 V4@59 right | After bending down over a black bag, show the customer upright again w
+  Q24 WRONG NOT_FOUND conf 0.35 exact objects {'drinks table': 0.169} subject [0.086, 0.046] standout 2.2 V3@52 right | Show the dark-clothed person walking left across the open gym floor to
+official     baseline: right moment 16/20, absent rejected 0/4  ->  with rejection: present kept 15/20, right moment 11/20, absent rejected 3/4
+present kept = real matches still answered; right moment = kept and inside a labelled span
+  X01 ok    FOUND     conf 0.73 exact objects {'blue SUV': 0.424} subject [0.01, 0.033] standout 3.3 V2@46 right | the blue SUV after the white bus has driven past
+  X02 ok    FOUND     conf 0.63 exact objects {'silver car': 0.459} subject [0.016, 0.008] standout 3.0 V2@8 right | a parked silver car before the white bus drives by
+  X03 ok    FOUND     conf 0.69 exact objects {'silver car': 0.463} subject [0.048, 0.01] standout 2.9 V2@45 right | After the white bus drives by, show a parked silver car.
+  X04 WRONG NOT_FOUND conf 0.11 exact objects {'folding table': 0.03} subject [0.001, 0.001] standout 2.5 V2@18 wrong | the folding table before the customer in the black jacket bends over a
+  X05 ok    FOUND     conf 0.91 at least objects {} subject [0.995] standout 4.0 V4@43 right | the grey lockers after the customer in the black jacket has bent over 
+  X06 ok    FOUND     conf 0.88 at least objects {} subject [0.865, 0.882] standout 2.6 V3@26 right | rows of chairs on the gym floor before two people stand together at th
+  X07 ok    FOUND     conf 0.59 at least objects {} subject [0.056, 0.126] standout 3.4 V1@59 right | After a man in khaki trousers stands up, show the woman in the headsca
+  X08 ok    FOUND     conf 0.63 exact objects {'orange lift': 0.219} subject [0.012, 0.016] standout 3.6 V2@11 right | the orange lift before the cyclist rides through the parking lot
+  X09 ok    FOUND     conf 0.77 at least objects {} subject [0.453] standout 4.1 V2@57 right | the red SUV after a pedestrian has walked past it
+  X10 WRONG NOT_FOUND conf 0.48 exact objects {'grey': 0.15, 'lockers': 0.192} subject [0.07, 0.03] standout 2.9 V4@0 right | the man in grey standing by the lockers before he walks away down the 
+  X11 ok    NOT_FOUND conf 0.46 at most objects {} subject [0.022, 0.004] standout 3.0 V2@56 absent | a cyclist on the road after a pedestrian has walked past the red SUV
+order-test-2 baseline: right moment 9/10, absent rejected 0/1  ->  with rejection: present kept 8/10, right moment 8/10, absent rejected 1/1
+present kept = real matches still answered; right moment = kept and inside a labelled span
+  T01 ok    FOUND     conf 0.60 exact objects {'dark clothes': 0.159} subject [0.025, 0.017] standout 3.6 V2@51 right | a person in dark clothes walking on the road after the cyclist has gon
+  T02 ok    FOUND     conf 0.56 at least objects {} subject [0.497] standout 3.3 V2@9 right | an empty driveway before the bus arrives
+  T04 ok    FOUND     conf 0.56 at least objects {} subject [0.094] standout 3.9 V4@48 right | the woman in the blue shirt standing behind the snack table after gett
+  T07 ok    FOUND     conf 0.59 exact objects {'dark clothes': 0.219} subject [0.046, 0.102] standout 2.9 V3@25 right | a man in dark clothes walking on the gym floor before anyone reaches t
+  T09 WRONG NOT_FOUND conf 0.17 exact objects {'light blue': 0.1, 'drinks table': 0.193} subject [0.007, 0.005] standout 2.5 V4@0 wrong | the person in light blue walking toward the drinks table before reachi
+  T10 WRONG FOUND     conf 0.69 at least objects {} subject [0.081] standout 3.5 V3@44 wrong | the grey-haired man walking away after the customer has picked up the 
+  T13 ok    FOUND     conf 0.64 at least objects {} subject [0.016] standout 4.5 V2@41 right | the orange lift after the bus has passed
+  T15 ok    FOUND     conf 0.80 at least objects {} subject [0.443] standout 4.3 V2@44 right | After the cyclist rides away, show the red SUV.
+  T17 ok    FOUND     conf 0.81 at least objects {} subject [0.647] standout 4.2 V4@58 right | the table with snack packets after the man in grey has walked away
+  U01 ok    NOT_FOUND conf 0.19 exact objects {'bicycle': 0.044} subject [0.007, 0.007] standout 2.7 V2@0 absent | a bicycle in the parking lot before the bus arrives
+  U03 WRONG FOUND     conf 0.56 at least objects {} subject [0.338, 0.453] standout 2.4 V4@56 absent | the customer bending over the bag after the man in grey has walked awa
+order-calibration baseline: right moment 7/9, absent rejected 0/2  ->  with rejection: present kept 8/9, right moment 7/9, absent rejected 1/2
+  T03 ok    FOUND     conf 0.52 at least objects {} subject [0.437] standout 3.3 V2@27 right | After the bus drives away, show the empty driveway.
+  T05 WRONG NOT_FOUND conf 0.46 exact objects {'chair': 0.497} subject [0.01, 0.036] standout 2.1 V1@21 wrong | the seller sitting on the chair before standing up
+  T06 WRONG NOT_FOUND conf 0.31 exact objects {'black jacket': 0.476, 'table': 0.372} subject [0.017, 0.012] standout 2.1 V4@0 right | the customer in a black jacket standing at the table before bending do
+  T08 WRONG FOUND     conf 0.50 at least objects {} subject [0.27, 0.22] standout 2.5 V4@1 wrong | After a person in light blue arrives at the drinks table, show two peo
+  T11 WRONG FOUND     conf 0.55 at least objects {} subject [0.033, 0.021] standout 3.8 V4@22 wrong | the drinks table before the person in light blue arrives
+  T14 ok    FOUND     conf 0.63 exact objects {'orange lift': 0.219} subject [0.012, 0.016] standout 3.6 V2@11 right | the orange lift before the bus comes past
+  T16 ok    FOUND     conf 0.77 at least objects {} subject [0.429] standout 4.2 V2@11 right | the red SUV before the cyclist appears
+  T18 ok    FOUND     conf 0.63 at least objects {} subject [0.911] standout 3.0 V4@2 right | the lockers before the customer bends down over a bag
+  U02 ok    NOT_FOUND conf 0.19 exact objects {'bus crossing': 0.068, 'red SUV': 0.464} subject [0.0, 0.003] standout 2.8 V2@43 absent | a bus crossing in front of the red SUV after the cyclist has passed
+  U04 WRONG FOUND     conf 0.76 exact objects {'chairs': 0.42} subject [0.035, 0.082] standout 3.0 V3@59 absent | a person in a red top standing left of the chairs after someone reache
+order-test   baseline: right moment 5/8, absent rejected 0/2  ->  with rejection: present kept 6/8, right moment 4/8, absent rejected 1/2

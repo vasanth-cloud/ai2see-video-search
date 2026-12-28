@@ -23,6 +23,7 @@ p.add_argument("--queries", required=True)
 p.add_argument("--out", required=True)
 p.add_argument("--passes", type=int, default=3)
 p.add_argument("--cold-runs", type=int, default=3)
+p.add_argument("--cold-queries", nargs="+", default=["Q01"], help="IDs, each timed in new processes")
 p.add_argument("--code", default=str(Path(__file__).resolve().parents[1]))
 a = p.parse_args()
 sys.path.insert(0, a.code)
@@ -42,15 +43,16 @@ def stats(ms):
             "max_ms": round(max(ms), 1)}
 
 
-cold = []
+cold = {}
 with tempfile.TemporaryDirectory() as tmp:
     one = Path(tmp) / "q.json"
-    one.write_text(json.dumps(queries[:1]), encoding="utf-8")
-    for _ in range(a.cold_runs):
+    for run in range(a.cold_runs * len(a.cold_queries)):
+        name = a.cold_queries[run % len(a.cold_queries)]
+        one.write_text(json.dumps([q for q in queries if q["id"] == name]), encoding="utf-8")
         t0 = time.perf_counter()
         subprocess.run([sys.executable, str(Path(a.code) / "main.py"), "search", "--index", a.index, "--queries", str(one),
                         "--out", str(Path(tmp) / "a.json")], check=True, stdout=subprocess.DEVNULL)
-        cold.append((time.perf_counter() - t0) * 1000)
+        cold.setdefault(name, []).append(round((time.perf_counter() - t0) * 1000))
 
 index = Index(a.index)
 encoder = Encoder(index.meta["model"], "text")
@@ -79,7 +81,7 @@ out = {
     "device": encoder.device, "threads": torch.get_num_threads(), "cpu_count": os.cpu_count(),
     "queries": len(queries), "frames": len(index.times), "crops": len(index.crops), "vectors": len(index.emb),
     "index_mb": round(sum(f.stat().st_size for f in folder.rglob("*") if f.is_file()) / 1e6, 1),
-    "cold_start_ms": [round(c) for c in cold],
+    "cold_start_ms": cold,
     "warm": stats([m for p in passes for m in p]),
     "warm_by_pass": [stats(p) for p in passes],
     "median_ms_by_query": {q["id"]: round(float(np.median(m)), 1) for q, m in zip(queries, zip(*passes))},
