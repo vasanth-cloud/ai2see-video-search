@@ -33,7 +33,9 @@ p.add_argument("--weights", type=float, nargs="+", default=[0.5, 0.75, 1.0])
 p.add_argument("--held-out", action="store_true", help="also report the held-out queries")
 p.add_argument("--detail", action="store_true")
 a = p.parse_args()
-labels = json.loads(Path(a.labels).read_text(encoding="utf-8"))
+# Ranking of single events only: absent and before/after queries belong to evaluate_rejection.py.
+labels = [l for l in json.loads(Path(a.labels).read_text(encoding="utf-8"))
+          if l["video_id"] and not l.get("split", "").startswith("order")]
 groups = {"official": [l["id"][0] == "Q" for l in labels],
           "extra": [l["id"][0] != "Q" and not l.get("held_out") for l in labels]}
 if a.held_out:

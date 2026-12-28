@@ -1,34 +1,14 @@
 """Turn a question into text for the encoder, score every frame, pick the best one."""
-import re
-
 import numpy as np
 
 from .index import MOVING, TILE, WHOLE
-from .verify import confidence, named_objects, standout, subject
-
-_COMMAND = re.compile(r"^\s*(please\s+)?(find|show|locate|return|get|identify|give)\b(\s+me)?(\s+(a|the)\s+(moment|frame|time|point)\s+(when|where|of|with))?\s*", re.I)
-_WHEN = r"(?:(?:right|just|immediately|shortly|soon) )?(?:after|before|once|until)"
-_TRAILING = re.compile(rf"[,\s]+{_WHEN}\b.*$", re.I)
-_LEADING = re.compile(rf"^\s*{_WHEN}\b[^,]*,\s*", re.I)
-# "standing before a door" is a place, not a time
-_SPATIAL = re.compile(r"\b(?:stand|sit|seat|kneel|park|stop|wait)\w*\s+before\s+(?:a|an|the)\s+\w+$", re.I)
+from .order import order_bonus, split_order
+from .verify import named_objects, standout, subject
 
 
-def clean(text, drop_clause=True):
-    """'Show a dog running after the car has left.' -> 'a dog running'
-
-    The command verb carries no visual content. A trailing before/after clause names things
-    that should NOT be in the frame, but an image-text model rewards any object it reads.
-    """
-    out = text.strip().rstrip(" .?!")
-    if drop_clause:
-        out = _LEADING.sub("", out)
-    out = _COMMAND.sub("", out)
-    if drop_clause and not _SPATIAL.search(out):
-        shorter = _TRAILING.sub("", out)
-        if len(shorter.split()) >= 2:
-            out = shorter
-    return out or text
+def clean(text):
+    """The part of the question that describes the wanted frame."""
+    return split_order(text)[0]
 
 
 def frame_scores(index, q, crop_weight=0.75, kinds=(TILE, MOVING)):
@@ -50,22 +30,29 @@ def frame_scores(index, q, crop_weight=0.75, kinds=(TILE, MOVING)):
     return (1 - crop_weight) * whole + crop_weight * sims[best], best
 
 
-def answer(index, encoder, verifier, text, crop_weight=0.75):
+def answer(index, encoder, verifier, text, crop_weight=0.75, min_confidence=0.5, full_check=False):
     """Best frame for a question, and how likely it is to be a real match.
 
-    Returns a dict. `confidence` is None when no verifier is given.
+    Returns a dict. `confidence` is None when no verifier is given. `score` is always the
+    similarity of the wanted event alone; event order only affects which frame is chosen.
     """
-    text = clean(text)
-    q = encoder.texts([text])[0]
+    text, events = split_order(text)
+    q, *others = encoder.texts([text] + [event for _, event in events])
     scores, best = frame_scores(index, q, crop_weight)
-    i = int(scores.argmax())
+    rank = scores
+    if events:
+        rank = (scores - scores.mean()) / (scores.std() + 1e-6)
+        for (side, event), e in zip(events, others):
+            rank = rank + order_bonus(side, event, frame_scores(index, e, crop_weight)[0], index.video)
+    i = int(rank.argmax())
     result = {"video_id": index.ids[index.video[i]], "time_s": round(float(index.times[i]), 3),
               "score": round(float(scores[i]), 4), "confidence": None}
+    if events:
+        result["order"] = [list(e) for e in events]
     if verifier:
+        # With event order the chosen frame may not hold the archive's best crop, so its own is judged.
+        z = standout(index, q, index.crops[best[i], 1] if events else None)
         box = tuple(int(v) for v in index.crops[best[i], 3:])
-        frame, z = index.frame(i), standout(index, q)
-        objects = verifier.object_scores(frame, box, named_objects(text))
-        match = [round(float(p), 3) for p in verifier.subject_match(frame, box, subject(text))]
-        result.update(confidence=round(confidence(objects.values(), match, z), 3), objects=objects,
-                      subject=match, standout=round(z, 2))
+        result.update(verifier.check(index.frame(i), box, subject(text), named_objects(text), z,
+                                     min_confidence, full_check))
     return result

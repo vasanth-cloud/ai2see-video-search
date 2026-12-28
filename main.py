@@ -38,7 +38,7 @@ def cmd_search(a):
     answers, details, ms = [], [], []
     for q in queries:
         t0 = time.perf_counter()
-        r = answer(index, enc, verifier, q["text"], a.crop_weight)
+        r = answer(index, enc, verifier, q["text"], a.crop_weight, a.min_confidence, a.full_check)
         ms.append((time.perf_counter() - t0) * 1000)
         found = r["confidence"] is None or r["confidence"] >= a.min_confidence
         answers.append({"id": q["id"], "status": "FOUND", **{k: r[k] for k in ("video_id", "time_s", "score")}}
@@ -80,6 +80,8 @@ def main():
     s.add_argument("--reject", action=argparse.BooleanOptionalAction, default=True,
                    help="answer NOT_FOUND when the best frame does not hold up")
     s.add_argument("--min-confidence", type=float, default=0.5, help="higher rejects more")
+    s.add_argument("--full-check", action="store_true",
+                   help="run both checking models on every query, even when the decision is already certain")
     s.add_argument("--details", help="also write confidence and evidence for every query to this file")
     s.add_argument("--device", default="auto")
     s.set_defaults(run=cmd_search)

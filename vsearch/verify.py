@@ -9,6 +9,9 @@ the winning frame only:
 
 BLIP is asked about the subject alone because, given the whole question, it can be won over by
 the setting: "a skateboarder in the gym" scored 0.97 on an empty gym floor.
+
+The checks run cheapest first and stop as soon as no result of the remaining ones could change
+the decision. Many questions therefore never need OWLv2, the slowest part of a search.
 """
 import re
 
@@ -63,11 +66,21 @@ def confidence(objects, subject_probs, standout):
     return float(1 / (1 + np.exp(-x)))
 
 
-def standout(index, q):
-    """How far the best crop is above the archive's average for this question, in standard
-    deviations. Questions differ in how high they score in general; this cancels that out."""
+def standout(index, q, vector=None):
+    """How far the best crop (or the given one) is above the archive's average for this question,
+    in standard deviations. Questions differ in how high they score in general; this cancels that out."""
     sims = index.emb @ q
-    return float((sims[index.close_vectors].max() - sims.mean()) / (sims.std() + 1e-6))
+    top = sims[index.close_vectors].max() if vector is None else sims[vector]
+    return float((top - sims.mean()) / (sims.std() + 1e-6))
+
+
+def confidence_range(names, subject_probs, standout):
+    """Lowest and highest confidence still possible before OWLv2 has run, and before BLIP has seen
+    the wider view if only one probability is given. Every model output lies between 0 and 1."""
+    seen = list(subject_probs)
+    unseen = 2 - len(seen)
+    # Rounded like the reported confidence, so both ways of checking compare the same numbers.
+    return tuple(round(confidence([v] if names else [], seen + [v] * unseen, standout), 3) for v in (0.0, 1.0))
 
 
 def wider(box, width, height, factor=1.6):
@@ -91,23 +104,49 @@ class Verifier:
         self.device = device
         self.blip = tf.BlipForImageTextRetrieval.from_pretrained(BLIP[0], revision=BLIP[1]).eval().to(device)
         self.blip_tok = tf.AutoTokenizer.from_pretrained(BLIP[0], revision=BLIP[1])
-        self.owl = tf.Owlv2ForObjectDetection.from_pretrained(OWL[0], revision=OWL[1]).eval().to(device)
+        self.owl = None  # loaded by the first question that needs it
+
+    def _load_owl(self):
+        import transformers as tf
+
+        self.owl = tf.Owlv2ForObjectDetection.from_pretrained(OWL[0], revision=OWL[1]).eval().to(self.device)
         self.owl_tok = tf.AutoTokenizer.from_pretrained(OWL[0], revision=OWL[1])
 
-    @torch.inference_mode()
-    def subject_match(self, frame, box, text):
-        """BLIP's probability that the text matches the close-up and the wider view."""
+    def check(self, frame, box, subject, names, standout, min_confidence=0.5, full=False):
+        """Decide whether the crop is a real match. Returns the evidence as a dict.
+
+        `full` runs every check. Otherwise checking stops once the decision is certain, and
+        `confidence` is the bound that settled it: "at least" for a match, "at most" for a rejection.
+        """
         h, w = frame.shape[:2]
-        x = np.stack([_pixels(frame, b, BLIP[2], cv2.INTER_AREA) for b in (box, wider(box, w, h))])
-        tok = self.blip_tok([text] * 2, return_tensors="pt", truncation=True, return_token_type_ids=False).to(self.device)
+        probs, objects, bound = [], {}, None
+        for view in (box, wider(box, w, h)):
+            probs.append(self.subject_match(frame, view, subject))
+            low, high = confidence_range(names, probs, standout)
+            if not full and (low >= min_confidence or high < min_confidence):
+                bound = ("at least", low) if low >= min_confidence else ("at most", high)
+                break
+        if bound is None:
+            objects = self.object_scores(frame, box, names)
+            bound = ("exact", confidence(objects.values(), probs, standout))
+        return {"confidence": round(bound[1], 3), "confidence_is": bound[0], "objects": objects,
+                "subject": [round(p, 3) for p in probs], "standout": round(standout, 2)}
+
+    @torch.inference_mode()
+    def subject_match(self, frame, view, text):
+        """BLIP's probability that the text matches this part of the frame."""
+        x = _pixels(frame, view, BLIP[2], cv2.INTER_AREA)[None]
+        tok = self.blip_tok([text], return_tensors="pt", truncation=True, return_token_type_ids=False).to(self.device)
         out = self.blip(pixel_values=torch.from_numpy(x).to(self.device), **tok)
-        return out.itm_score.softmax(-1)[:, 1].cpu().numpy()
+        return float(out.itm_score.softmax(-1)[0, 1])
 
     @torch.inference_mode()
     def object_scores(self, frame, box, names):
         """Highest OWLv2 detection score for each name in the wider view."""
         if not names:
             return {}
+        if self.owl is None:
+            self._load_owl()
         h, w = frame.shape[:2]
         x = _pixels(frame, wider(box, w, h), OWL[2], cv2.INTER_LINEAR)[None]
         tok = self.owl_tok([f"a photo of a {n}" for n in names], return_tensors="pt", padding="max_length",

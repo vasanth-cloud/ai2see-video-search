@@ -10,7 +10,8 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from vsearch.search import clean, frame_scores
-from vsearch.verify import confidence, named_objects, subject, wider
+from vsearch.order import order_bonus, split_order
+from vsearch.verify import Verifier, confidence, named_objects, subject, wider
 from vsearch.index import MOVING, TILE, WHOLE
 from vsearch.video import Background, crop_boxes, motion_boxes, sample_frames
 
@@ -122,6 +123,52 @@ class Rejection(unittest.TestCase):
         for box in [(0, 0, 540, 540), (1380, 540, 1920, 1080), (0, 0, 1920, 1080)]:
             x0, y0, x1, y1 = wider(box, 1920, 1080)
             self.assertTrue(0 <= x0 < x1 <= 1920 and 0 <= y0 < y1 <= 1080)
+
+
+class Order(unittest.TestCase):
+    """Checkpoint 4: the time clause was dropped, so 'after' and 'before' gave the same answer."""
+
+    def test_question_is_split_into_events(self):
+        for text, want in {
+            "Show the bus passing the lift, before the cyclist appears.":
+                ("the bus passing the lift", [("before", "the cyclist appears")]),
+            "After bending over a bag, show the customer upright again":
+                ("the customer upright again", [("after", "bending over a bag")]),
+            "After the bus leaves find a person walking": ("a person walking", [("after", "the bus leaves")]),
+            "Find a dog running after the car has left but before the van arrives":
+                ("a dog running", [("after", "the car has left"), ("before", "the van arrives")]),
+            "Find a person standing before a door": ("a person standing before a door", []),
+            "Find a red hat": ("a red hat", []),
+        }.items():
+            self.assertEqual(split_order(text), want)
+
+    def test_same_scene_before_and_after(self):
+        """A parked car looks the same all along. The bus passes in frame 2 of the first video."""
+        bus, video = np.array([0, 0, 1, 0, 0, 0, 0], float), np.array([0, 0, 0, 0, 0, 1, 1])
+        before = order_bonus("before", "the bus passes", bus, video)
+        after = order_bonus("after", "the bus passes", bus, video)
+        self.assertEqual(set(np.flatnonzero(before == before.max())), {0, 1})
+        self.assertEqual(set(np.flatnonzero(after == after.max())), {3, 4})  # and never the second video
+
+
+class EarlyStop(unittest.TestCase):
+    """Stopping early must never change a decision, only save time."""
+
+    def test_decisions_match_the_full_check(self):
+        rng, frame, ran = np.random.default_rng(0), np.zeros((90, 160, 3), np.uint8), 0
+        for _ in range(3000):
+            probs, score = rng.beta(0.3, 0.8, 2), rng.random()
+            names = ["bag"] if rng.random() < 0.8 else []
+            z, cut = rng.uniform(1.5, 5), rng.choice([0.3, 0.5, 0.8])
+            found = []
+            for full in (True, False):
+                v, views, calls = Verifier.__new__(Verifier), iter(probs), []
+                v.subject_match = lambda *_: next(views)
+                v.object_scores = lambda f, b, n: calls.append(1) or {x: score for x in n}
+                found.append(v.check(frame, (0, 0, 45, 45), "a bag", names, z, cut, full)["confidence"] >= cut)
+            ran += len(calls)
+            self.assertEqual(*found)
+        self.assertTrue(0 < ran < 3000)  # it stopped early sometimes, but not always
 
 
 if __name__ == "__main__":
