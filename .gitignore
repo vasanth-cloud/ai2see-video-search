@@ -1,0 +1,12 @@
+# Footage must stay local
+*.mp4
+*.avi
+videos/
+# Generated / local
+index/
+index_*/
+.venv/
+__pycache__/
+*.pyc
+.env*
+START_HERE.md

@@ -1,0 +1,18 @@
+[
+  {"id": "Q01", "text": "Find the indoor waiting area with several rows of benches.", "video_id": "V1", "spans": [[0, 60]]},
+  {"id": "Q02", "text": "Show a large white bus passing through the foreground of a parking lot.", "video_id": "V2", "spans": [[13.8, 22.5]]},
+  {"id": "Q03", "text": "Find someone riding a bicycle between parked cars.", "video_id": "V2", "spans": [[29, 38.5]]},
+  {"id": "Q04", "text": "Find a person seated on a pink or red bench near a window.", "video_id": "V1", "spans": [[0, 60]]},
+  {"id": "Q05", "text": "Show a pedestrian walking left across the foreground after the bus and bicycle are gone.", "video_id": "V2", "spans": [[39.5, 42.2], [46.5, 60]]},
+  {"id": "D01", "text": "a coach bus driving past a parked blue SUV", "video_id": "V2", "spans": [[13.8, 20.5]]},
+  {"id": "D02", "text": "a cyclist crossing the parking lot", "video_id": "V2", "spans": [[29, 38.5]]},
+  {"id": "D03", "text": "a person walking alone across an empty road", "video_id": "V2", "spans": [[39.5, 42.2], [46.5, 60]]},
+  {"id": "D04", "text": "someone walking through a waiting room", "video_id": "V1", "spans": [[0, 12.5], [44.5, 50], [57, 60]]},
+  {"id": "D05", "text": "a woman wearing a headscarf sitting with a handbag", "video_id": "V1", "spans": [[0, 60]]},
+  {"id": "D06", "text": "an orange construction lift parked beside cars", "video_id": "V2", "spans": [[0, 17.5], [22, 60]]},
+  {"id": "D07", "text": "the rear of a bus as it drives away", "video_id": "V2", "spans": [[15.8, 23.3]]},
+  {"id": "D08", "text": "a person walking behind a red SUV", "video_id": "V2", "spans": [[40.5, 43]]},
+  {"id": "D09", "text": "Show someone on a bike after the bus has left.", "video_id": "V2", "spans": [[29, 38.5]]},
+  {"id": "D10", "text": "Find the bus driving through before the cyclist appears.", "video_id": "V2", "spans": [[13.8, 23.3]]},
+  {"id": "D11", "text": "people standing at a ticket counter", "video_id": "V1", "spans": [[11, 60]]}
+]
